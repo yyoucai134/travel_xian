@@ -46,8 +46,27 @@ export async function generatePost(data: {
   style: string;
   includeImage: boolean;
 }) {
-  const { data: post } = await http.post<ApiEnvelope<{ title: string; content: string; imageUrl: string }>>("/api/ai/post", data);
+  const { data: post } = await http.post<ApiEnvelope<{ title: string; content: string; imageUrl: string }>>('/api/ai/post', data);
   return post;
+}
+
+// 天气相关API
+export async function getCurrentWeather(cityCode?: string) {
+  const params = cityCode ? { cityCode } : {};
+  const { data } = await http.get<ApiEnvelope<any>>('/api/weather/current', { params });
+  return data;
+}
+
+export async function getWeatherForecast(cityCode?: string) {
+  const params = cityCode ? { cityCode } : {};
+  const { data } = await http.get<ApiEnvelope<any>>('/api/weather/forecast', { params });
+  return data;
+}
+
+export async function getFullWeather(cityCode?: string) {
+  const params = cityCode ? { cityCode } : {};
+  const { data } = await http.get<ApiEnvelope<any>>('/api/weather/full', { params });
+  return data;
 }
 
 

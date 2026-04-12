@@ -1,53 +1,61 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import { getFullWeather } from '../api/travel';
 
-// 模拟天气数据
+// 天气数据
 const weatherData = ref({
   current: {
-    date: '2026-04-12',
-    temperature: 22,
-    weather: '晴',
-    wind: '东北风 3级',
-    humidity: '45%',
+    date: '',
+    temperature: 0,
+    weather: '',
+    wind: '',
+    humidity: '',
     icon: 'sunny'
   },
   forecast: [
     {
-      date: '2026-04-13',
-      temperature: '18-24°C',
-      weather: '多云',
-      icon: 'cloudy'
+      date: '',
+      temperature: '',
+      weather: '',
+      icon: 'sunny'
     },
     {
-      date: '2026-04-14',
-      temperature: '16-22°C',
-      weather: '阴',
-      icon: 'overcast'
+      date: '',
+      temperature: '',
+      weather: '',
+      icon: 'sunny'
     },
     {
-      date: '2026-04-15',
-      temperature: '17-23°C',
-      weather: '晴',
+      date: '',
+      temperature: '',
+      weather: '',
       icon: 'sunny'
     }
   ]
 });
 
+// 加载状态
+const loading = ref(true);
+// 错误信息
+const error = ref('');
+
 // 获取天气图标
-const getWeatherIcon = (icon: string) => {
-  switch (icon) {
-    case 'sunny':
-      return '☀️';
-    case 'cloudy':
-      return '⛅';
-    case 'overcast':
-      return '☁️';
-    case 'rainy':
-      return '🌧️';
-    case 'snowy':
-      return '❄️';
-    default:
-      return '☀️';
+const getWeatherIcon = (weather: string) => {
+  // 根据天气状况返回对应的图标
+  if (weather.includes('晴')) {
+    return '☀️';
+  } else if (weather.includes('多云')) {
+    return '⛅';
+  } else if (weather.includes('阴')) {
+    return '☁️';
+  } else if (weather.includes('雨')) {
+    return '🌧️';
+  } else if (weather.includes('雪')) {
+    return '❄️';
+  } else if (weather.includes('雾') || weather.includes('霾')) {
+    return '🌫️';
+  } else {
+    return '☀️';
   }
 };
 
@@ -60,56 +68,151 @@ const formatDate = (dateStr: string) => {
   const weekday = weekdays[date.getDay()];
   return `${month}月${day}日 ${weekday}`;
 };
+
+// 加载天气数据
+const loadWeatherData = async () => {
+  loading.value = true;
+  error.value = '';
+  
+  try {
+    // 调用API获取完整天气数据
+    const result = await getFullWeather('610100'); // 610100是西安的城市编码
+    const data = result.data;
+    
+    // 处理实时天气数据
+    if (data.lives && data.lives.length > 0) {
+      const liveData = data.lives[0];
+      weatherData.value.current = {
+        date: new Date().toISOString().split('T')[0],
+        temperature: parseInt(liveData.temperature),
+        weather: liveData.weather,
+        wind: `${liveData.winddirection}风 ${liveData.windpower}级`,
+        humidity: `${liveData.humidity}%`,
+        icon: liveData.weather
+      };
+    }
+    
+    // 处理天气预报数据
+    if (data.forecasts && data.forecasts.length > 0) {
+      const forecastData = data.forecasts[0];
+      console.log('预报数据:', forecastData);
+      if (forecastData.casts && forecastData.casts.length > 0) {
+        console.log('预报详情:', forecastData.casts);
+        // 只取未来三天的预报（从第二天开始）
+        const casts = forecastData.casts.slice(1, 4);
+        weatherData.value.forecast = casts.map((cast: any) => ({
+          date: cast.date,
+          temperature: `${cast.nighttemp}°C-${cast.daytemp}°C`,
+          weather: cast.dayweather,
+          icon: cast.dayweather
+        }));
+      }
+    }
+  } catch (err) {
+    error.value = '获取天气数据失败，请稍后重试';
+    console.error('获取天气数据失败:', err);
+  } finally {
+    loading.value = false;
+  }
+};
+
+// 组件挂载时加载数据
+onMounted(() => {
+  loadWeatherData();
+});
 </script>
 
 <template>
   <div class="weather">
-    <h2>实时天气</h2>
-    <p class="subtitle">西安当日及未来三日天气情况</p>
-    
-    <div class="current-weather">
-      <div class="weather-card">
-        <div class="weather-info">
-          <h3>{{ formatDate(weatherData.current.date) }}</h3>
-          <div class="temperature">
-            <span class="temp-value">{{ weatherData.current.temperature }}°C</span>
-            <span class="weather-desc">{{ weatherData.current.weather }}</span>
-          </div>
-          <div class="weather-details">
-            <div class="detail-item">
-              <span class="label">风力：</span>
-              <span class="value">{{ weatherData.current.wind }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="label">湿度：</span>
-              <span class="value">{{ weatherData.current.humidity }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="weather-icon">
-          <span class="icon">{{ getWeatherIcon(weatherData.current.icon) }}</span>
-        </div>
+    <!-- 标题部分 -->
+    <div class="weather-header">
+      <div class="header-left">
+        <h2 class="main-title">实时天气</h2>
+        <p class="subtitle">西安当日及未来三日天气情况</p>
       </div>
     </div>
     
-    <div class="forecast-weather">
-      <h3>未来三日预报</h3>
-      <div class="forecast-list">
-        <div v-for="(day, index) in weatherData.forecast" :key="index" class="forecast-card">
-          <div class="forecast-date">{{ formatDate(day.date) }}</div>
-          <div class="forecast-icon">{{ getWeatherIcon(day.icon) }}</div>
-          <div class="forecast-temp">{{ day.temperature }}</div>
-          <div class="forecast-weather">{{ day.weather }}</div>
+    <!-- 加载状态 -->
+    <div v-if="loading" class="loading">
+      <div class="loading-spinner"></div>
+      <p>正在获取天气数据...</p>
+    </div>
+    
+    <!-- 错误信息 -->
+    <div v-else-if="error" class="error">
+      <p>{{ error }}</p>
+      <button class="retry-btn" @click="loadWeatherData">重试</button>
+    </div>
+    
+    <!-- 天气数据 -->
+    <template v-else>
+      <div class="weather-content">
+        <!-- 今日天气部分 -->
+        <div class="current-weather-section">
+          <h3 class="section-title">今日天气</h3>
+          <div class="current-weather-card">
+            <div class="weather-date">{{ formatDate(weatherData.current.date) }}</div>
+            <div class="weather-main">
+              <div class="temp-weather">
+                <div class="temperature">{{ weatherData.current.temperature }}°C</div>
+                <div class="weather-desc">{{ weatherData.current.weather }}</div>
+              </div>
+              <div class="weather-icon">
+                <span class="icon">{{ getWeatherIcon(weatherData.current.weather) }}</span>
+              </div>
+            </div>
+            <div class="weather-details">
+              <div class="detail-item">
+                <span class="label">风力：</span>
+                <span class="value">{{ weatherData.current.wind }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">湿度：</span>
+                <span class="value">{{ weatherData.current.humidity }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 未来三日预报 -->
+        <div class="forecast-section">
+          <h3 class="section-title">未来三日预报</h3>
+          <div class="forecast-list">
+            <div v-for="(day, index) in weatherData.forecast" :key="index" class="forecast-card">
+              <div class="forecast-date">{{ formatDate(day.date) }}</div>
+              <div class="forecast-icon">{{ getWeatherIcon(day.weather) }}</div>
+              <div class="forecast-temp">{{ day.temperature }}</div>
+              <div class="forecast-weather-text">{{ day.weather }}</div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
 .weather {
-  max-width: 800px;
+  max-width: 1000px;
   margin: 0 auto;
+  padding: 2rem;
+}
+
+/* 标题部分 */
+.weather-header {
+  margin-bottom: 2rem;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.main-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 0.5rem;
 }
 
 .subtitle {
@@ -117,34 +220,59 @@ const formatDate = (dateStr: string) => {
   margin-bottom: 2rem;
 }
 
-.current-weather {
-  margin-bottom: 2rem;
+/* 天气内容 */
+.weather-content {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
 }
 
-.weather-card {
+/* 今日天气部分 */
+.current-weather-section {
+  flex: 1;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+  text-align: left;
+}
+
+/* 今日天气卡片 */
+.current-weather-card {
   background: white;
   border-radius: 8px;
-  padding: 2rem;
+  padding: 1.5rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.weather-date {
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.weather-main {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.weather-info h3 {
-  margin-top: 0;
-  color: #3d2914;
-  margin-bottom: 1rem;
-}
-
-.temperature {
+.temp-weather {
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  margin-bottom: 1.5rem;
 }
 
-.temp-value {
+.temperature {
   font-size: 2.5rem;
   font-weight: 700;
   color: #333;
@@ -153,6 +281,10 @@ const formatDate = (dateStr: string) => {
 .weather-desc {
   font-size: 1.25rem;
   color: #666;
+}
+
+.weather-icon {
+  font-size: 3.5rem;
 }
 
 .weather-details {
@@ -176,19 +308,22 @@ const formatDate = (dateStr: string) => {
   color: #333;
 }
 
-.weather-icon {
-  font-size: 4rem;
+/* 未来三日预报 */
+.forecast-section {
+  flex: 2;
+  min-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.forecast-weather h3 {
-  color: #3d2914;
-  margin-bottom: 1rem;
-}
+
 
 .forecast-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1rem;
+  width: 100%;
 }
 
 .forecast-card {
@@ -198,6 +333,12 @@ const formatDate = (dateStr: string) => {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   text-align: center;
   transition: transform 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 180px;
+  overflow: hidden;
 }
 
 .forecast-card:hover {
@@ -208,31 +349,109 @@ const formatDate = (dateStr: string) => {
 .forecast-date {
   font-size: 0.875rem;
   color: #666;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
+  word-break: break-all;
 }
 
 .forecast-icon {
   font-size: 2.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.forecast-temp {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #333;
   margin-bottom: 0.5rem;
 }
 
-.forecast-weather {
+.forecast-temp {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0.5rem;
+  word-break: break-all;
+  text-align: center;
+}
+
+.forecast-weather-text {
   font-size: 0.875rem;
   color: #666;
+  word-break: break-all;
+  text-align: center;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 0;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #c9a227;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 错误信息 */
+.error {
+  background: #ffebee;
+  border: 1px solid #ffcdd2;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  margin: 2rem 0;
+}
+
+.error p {
+  color: #c62828;
+  margin-bottom: 1rem;
+}
+
+.retry-btn {
+  background: #c9a227;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background 0.3s ease;
+}
+
+.retry-btn:hover {
+  background: #b89120;
 }
 
 @media (max-width: 768px) {
-  .weather-card {
+  .weather {
+    padding: 1rem;
+  }
+  
+  .weather-content {
+    flex-direction: column;
+  }
+  
+  .current-weather-card,
+  .forecast-section {
+    width: 100%;
+    min-width: unset;
+  }
+  
+  .weather-main {
     flex-direction: column;
     text-align: center;
-    gap: 1.5rem;
+    gap: 1rem;
+  }
+  
+  .temp-weather {
+    justify-content: center;
   }
   
   .forecast-list {

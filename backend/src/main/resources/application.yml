@@ -45,6 +45,12 @@ app:
   cache:
     attraction-rank-ttl-seconds: 600
 
+# 天气API配置
+weather:
+  api:
+    key: c744e8920e5ee016b7c649550c656778 # 请替换为您的高德开放平台API Key
+    url: https://restapi.amap.com/v3/weather/weatherInfo
+
 logging:
   level:
     root: INFO
