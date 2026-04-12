@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>西安文旅 · 产品预览</title>
+  <style>
+    :root {
+      --bg: #f7f3ed;
+      --paper: #fffdf9;
+      --ink: #2c2416;
+      --accent: #8b4513;
+      --gold: #c9a227;
+      --muted: #6b6358;
+      --border: #e5ddd0;
+      --module-shadow: 0 4px 16px 0 rgba(139, 69, 19, 0.11);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #3d2914 0%, #6b4423 45%, #8b6914 100%);
+      color: #faf6ef;
+      padding: 2.5rem 1.5rem 3rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+    }
+    header p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+    main {
+      max-width: 1000px;
+      margin: -1.5rem auto 3rem;
+      padding: 0 1rem;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem 2.2rem 2rem 2.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 24px rgba(44, 36, 22, 0.07);
+      text-align: center;
+    }
+    .card h2 {
+      margin: 0 0 1.25rem;
+      font-size: 1.35rem;
+      color: var(--accent);
+      border-bottom: 2.5px solid var(--gold);
+      padding-bottom: 0.5rem;
+      display: inline-block;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+    }
+
+    /* 首页大模块入口美化 */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.75rem 2rem;
+      justify-items: center;
+      align-items: stretch;
+      margin: 2rem 0 0.5rem;
+    }
+    .module-entry {
+      background: linear-gradient(120deg, #f9e6ca 87%, #faecd4 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--module-shadow);
+      width: 100%;
+      min-width: 200px;
+      max-width: 270px;
+      min-height: 140px;
+      padding: 2.2rem 1.5rem 1.4rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.17s cubic-bezier(0.4,0,0.2,1), box-shadow 0.18s;
+      text-decoration: none;
+      cursor: pointer;
+      outline: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .module-entry:before {
+      content: "";
+      position: absolute;
+      top: -55px;
+      right: -65px;
+      width: 110px;
+      height: 110px;
+      background: rgba(201, 162, 39, 0.08);
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .module-entry:hover, .module-entry:focus {
+      transform: translateY(-5px) scale(1.033);
+      box-shadow: 0 10px 40px 0 rgba(139, 69, 19, 0.18);
+      border-color: var(--gold);
+    }
+    .module-icon {
+      font-size: 2.8rem;
+      margin-bottom: 1.1rem;
+      color: var(--accent);
+      filter: drop-shadow(0 3px 10px #c9a22715);
+      z-index: 2;
+      pointer-events: none;
+      user-select: none;
+    }
+    .module-title {
+      font-size: 1.19rem;
+      color: var(--ink);
+      font-weight: bold;
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.01em;
+      z-index: 2;
+      position: relative;
+      pointer-events: none;
+      user-select: none;
+      text-shadow: 0 1px 2px #fff4;
+    }
+    .module-desc {
+      font-size: 0.96rem;
+      color: var(--muted);
+      z-index: 2;
+      position: relative;
+      pointer-events: none;
+      user-select: none;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .back-btn {
+      display: inline-block;
+      background: transparent;
+      border: 1.3px solid var(--accent);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 0.48rem 1.4rem;
+      font-size: 1.06rem;
+      font-weight: 500;
+      margin-top: 1.8rem;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background .18s, color .18s, border-color .18s;
+      text-decoration: none;
+      outline: none;
+    }
+    .back-btn:hover, .back-btn:focus {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .note {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 1.4rem;
+      opacity: 0.88;
+    }
+    .module-page {
+      animation: fadeIn 0.42s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px);}
+      to { opacity: 1; transform: none;}
+    }
+
+    @media (max-width: 700px) {
+      .module-grid { grid-template-columns: 1fr; }
+      .module-entry { max-width: 98vw; }
+      .card { padding: 1rem 1vw; }
+      .card h2 { font-size: 1.09rem; }
+      .note { font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>西安文旅项目</h1>
+    <p>根据需求文档整理的结构预览 · 仅展示布局，无实际功能</p>
+  </header>
+
+  <main id="main-content">
+    <section class="card" id="home-page">
+      <h2>首页 - 主要服务模块</h2>
+      <div class="module-grid">
+        <a class="module-entry" href="#" data-module="scenic" tabindex="0">
+          <span class="module-icon">🏞️</span>
+          <span class="module-title">景区信息</span>
+          <span class="module-desc">浏览景点排行、详细信息、门票与预约及实时人流</span>
+        </a>
+        <a class="module-entry" href="#" data-module="hot" tabindex="0">
+          <span class="module-icon">🌟</span>
+          <span class="module-title">热门景区推荐</span>
+          <span class="module-desc">了解西安必游热门景区推荐和精彩介绍</span>
+        </a>
+        <a class="module-entry" href="#" data-module="assistant" tabindex="0">
+          <span class="module-icon">🤖</span>
+          <span class="module-title">游玩助手服务</span>
+          <span class="module-desc">智能行程、美食识别、天气及周边服务助手</span>
+        </a>
+        <a class="module-entry" href="#" data-module="feedback" tabindex="0">
+          <span class="module-icon">💬</span>
+          <span class="module-title">用户反馈</span>
+          <span class="module-desc">联系客服、提交建议或吐槽，畅所欲言</span>
+        </a>
+        <a class="module-entry" href="#" data-module="community" tabindex="0">
+          <span class="module-icon">👥</span>
+          <span class="module-title">游客社区</span>
+          <span class="module-desc">发帖、点赞、评论，生成精彩内容交流</span>
+        </a>
+        <a class="module-entry" href="#" data-module="profile" tabindex="0">
+          <span class="module-icon">🧑‍💼</span>
+          <span class="module-title">个人中心</span>
+          <span class="module-desc">管理订单、我的线路、帖子及个人收藏</span>
+        </a>
+      </div>
+      <div class="note">点击任一服务模块进入对应功能预览</div>
+    </section>
+  </main>
+
+  <footer>西安文旅 · 静态预览页</footer>
+  <script>
+    // 各大模块功能页面
+    const modulePages = {
+      scenic: `
+        <section class="card module-page">
+          <h2>景区信息</h2>
+          <ul style="text-align:left;max-width:480px;margin:2rem auto 0">
+            <li>热门景点排行榜</li>
+            <li>景点详细信息、门票以及预约时间</li>
+            <li>景点实时人流拥挤状态，AI 智能化推荐是否游玩</li>
+          </ul>
+          <a href="#" class="back-btn" id="back-to-home">返回首页</a>
+        </section>
+      `,
+      hot: `
+        <section class="card module-page">
+          <h2>热门景区推荐</h2>
+          <div class="module-grid" style="grid-template-columns: repeat(auto-fit, minmax(120px,1fr));gap:1rem;margin-top:1.3rem;">
+             <div class="module-entry" style="cursor:default;box-shadow:unset;border-color:var(--gold);">
+               <span class="module-icon" style="font-size:2.1rem;">🕍</span>
+               <span class="module-title" style="font-size:1rem;">大雁塔</span>
+             </div>
+             <div class="module-entry" style="cursor:default;box-shadow:unset;border-color:var(--gold);">
+               <span class="module-icon" style="font-size:2.1rem;">🏺</span>
+               <span class="module-title" style="font-size:1rem;">兵马俑</span>
+             </div>
+             <div class="module-entry" style="cursor:default;box-shadow:unset;border-color:var(--gold);">
+               <span class="module-icon" style="font-size:2.1rem;">🏛️</span>
+               <span class="module-title" style="font-size:1rem;">陕西历史博物馆</span>
+             </div>
+             <div class="module-entry" style="cursor:default;box-shadow:unset;border-color:var(--gold);">
+               <span class="module-icon" style="font-size:2.1rem;">🧱</span>
+               <span class="module-title" style="font-size:1rem;">城墙</span>
+             </div>
+           </div>
+          <a href="#" class="back-btn" id="back-to-home">返回首页</a>
+        </section>
+      `,
+      assistant: `
+        <section class="card module-page">
+          <h2>游玩助手服务</h2>
+          <ul style="text-align:left;max-width:480px;margin:2rem auto 0">
+            <li>AI 识别美食照片并推荐店铺</li>
+            <li>AI 根据用户偏好智能定制个人行程</li>
+            <li>实时天气：西安当日及未来三日</li>
+            <li>基于定位寻找附近停车场、卫生间并展示相关信息</li>
+            <li>展示近期文化活动信息</li>
+          </ul>
+          <a href="#" class="back-btn" id="back-to-home">返回首页</a>
+        </section>
+      `,
+      feedback: `
+        <section class="card module-page">
+          <h2>用户反馈</h2>
+          <ul style="text-align:left;max-width:480px;margin:2rem auto 0">
+            <li>客服热线</li>
+            <li>个人建议</li>
+            <li>我要吐槽</li>
+          </ul>
+          <a href="#" class="back-btn" id="back-to-home">返回首页</a>
+        </section>
+      `,
+      community: `
+        <section class="card module-page">
+          <h2>游客社区</h2>
+          <ul style="text-align:left;max-width:480px;margin:2rem auto 0">
+            <li>发帖、点赞、评论、收藏均需用户登录</li>
+            <li>AI 智能生成 / 优化贴文</li>
+          </ul>
+          <a href="#" class="back-btn" id="back-to-home">返回首页</a>
+        </section>
+      `,
+      profile: `
+        <section class="card module-page">
+          <h2>个人中心</h2>
+          <ul style="text-align:left;max-width:480px;margin:2rem auto 0">
+            <li>门票订单</li>
+            <li>我的线路</li>
+            <li>我的帖子</li>
+            <li>我的收藏</li>
+          </ul>
+          <a href="#" class="back-btn" id="back-to-home">返回首页</a>
+        </section>
+      `,
+    };
+
+    const main = document.getElementById('main-content');
+    const homePage = document.getElementById('home-page');
+
+    function attachModuleTriggers() {
+      document.querySelectorAll('.module-entry[data-module]').forEach(entry => {
+        entry.onclick = function(e) {
+          e.preventDefault();
+          const mod = entry.getAttribute('data-module');
+          if (mod && modulePages[mod]) {
+            main.innerHTML = modulePages[mod];
+            attachBackButton();
+          }
+        };
+        entry.onkeydown = function(e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            entry.click();
+          }
+        }
+      });
+    }
+    function attachBackButton() {
+      const backBtn = document.getElementById('back-to-home');
+      if (backBtn) {
+        backBtn.onclick = function(e) {
+          e.preventDefault();
+          main.innerHTML = "";
+          main.appendChild(homePage);
+          attachModuleTriggers();
+          // 还原滚动到首页
+          window.scrollTo({ top: 0, behavior: "smooth"});
+        };
+        backBtn.onkeydown = function(e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            backBtn.click();
+          }
+        }
+      }
+    }
+    attachModuleTriggers();
+  </script>
+</body>
+</html>

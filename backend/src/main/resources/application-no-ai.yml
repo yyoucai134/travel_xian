@@ -1,0 +1,8 @@
+# 不使用 Spring AI 时启用：--spring.profiles.active=no-ai
+# 若启动仍报错，请根据报错中的类名补充到 exclude 列表（版本差异可能导致类名不同）
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiChatAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiEmbeddingAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiImageAutoConfiguration
