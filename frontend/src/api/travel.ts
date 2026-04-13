@@ -64,4 +64,51 @@ export async function getFullWeather(cityCode: string) {
   return data;
 }
 
+export type Performance = {
+  id: number;
+  title: string;
+  category: string;
+  startTime: string;
+  endTime: string | null;
+  venue: string;
+  venueAddress: string | null;
+  priceRange: string | null;
+  remainingTickets: number;
+  ticketUrl: string | null;
+  description: string | null;
+  imageUrl: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export async function getPerformances(params?: {
+  category?: string;
+  keyword?: string;
+  startTime?: string;
+  endTime?: string;
+  sortBy?: string;
+  sortOrder?: string;
+}) {
+  const { data } = await http.get<ApiEnvelope<Performance[]>>("/api/performances", { params });
+  return data;
+}
+
+export async function getPerformanceById(id: number) {
+  const { data } = await http.get<ApiEnvelope<Performance>>(`/api/performances/${id}`);
+  return data;
+}
+
+export async function searchPerformances(keyword: string) {
+  const { data } = await http.get<ApiEnvelope<Performance[]>>("/api/performances/search", {
+    params: { keyword }
+  });
+  return data;
+}
+
+export async function getPerformancesByCategory(category: string) {
+  const { data } = await http.get<ApiEnvelope<Performance[]>>(`/api/performances/category/${category}`);
+  return data;
+}
+
 
