@@ -7,31 +7,31 @@ const isMenuOpen = ref(false);
 const activeDropdown = ref<string | null>(null);
 const isScrolled = ref(false);
 
-// 导航菜单数据 - 分类管理（根据文旅.md）
+// 导航菜单数据 - 分类管理
 const navItems = [
   { path: "/", name: "首页" },
   {
     name: "景区信息",
     children: [
-      { path: "/attraction-detail/1", name: "景点详细信息" },
-      { path: "/crowd-status", name: "实时人流状态" }
-    ]
-  },
-  {
-    name: "游玩助手服务",
-    children: [
-      { path: "/ai-food-recognition", name: "AI美食识别" },
-      { path: "/smart-itinerary", name: "智能定制行程" },
-      { path: "/weather", name: "实时天气" },
-      { path: "/nearby-facilities", name: "附近设施" },
-      { path: "/cultural-events", name: "文化活动信息" }
+      { path: "/attractions", name: "热门景点排行" },
+      { path: "/attraction-detail/1", name: "景点详情" },
+      { path: "/crowd-status", name: "人流状态" }
     ]
   },
   {
     name: "热门景区推荐",
     children: [
-      { path: "/attractions", name: "热门景点排行榜" },
       { path: "/attractions", name: "核心景区信息" }
+    ]
+  },
+  {
+    name: "游玩助手",
+    children: [
+      { path: "/smart-itinerary", name: "智能行程" },
+      { path: "/ai-food-recognition", name: "AI美食识别" },
+      { path: "/weather", name: "天气" },
+      { path: "/nearby-facilities", name: "附近设施" },
+      { path: "/cultural-events", name: "文化活动" }
     ]
   },
   {
@@ -45,7 +45,7 @@ const navItems = [
   {
     name: "游客社区",
     children: [
-      { path: "/community", name: "发帖互动" },
+      { path: "/community", name: "社区互动" },
       { path: "/ai-demo", name: "AI智能生成贴文" }
     ]
   },
@@ -53,8 +53,8 @@ const navItems = [
     name: "个人中心",
     children: [
       { path: "/attractions", name: "门票订单" },
-      { path: "/smart-itinerary", name: "我的线路" },
-      { path: "/community", name: "我的帖子" },
+      { path: "/attractions", name: "我的线路" },
+      { path: "/attractions", name: "我的帖子" },
       { path: "/attractions", name: "我的收藏" }
     ]
   }
@@ -252,28 +252,6 @@ onUnmounted(() => {
   position: sticky;
   top: 0;
   z-index: 100;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  transform-style: preserve-3d;
-  perspective: 1000px;
-}
-
-.header.scrolled {
-  padding: 0.5rem 0;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  background: linear-gradient(135deg, #3d2914 0%, #6b4423 100%);
-  backdrop-filter: blur(10px);
-  transform: translateY(-5px);
-}
-
-.header.scrolled .logo a {
-  font-size: 1.3rem;
-  transition: font-size 0.3s ease;
-}
-
-.header.scrolled .nav-link,
-.header.scrolled .nav-dropdown-toggle {
-  padding: 0.4rem 0.8rem;
-  font-size: 0.9rem;
   transition: all 0.3s ease;
 }
 
@@ -310,7 +288,6 @@ onUnmounted(() => {
 .desktop-nav {
   display: flex;
   gap: 1rem;
-  align-items: center;
 }
 
 .nav-link {
@@ -322,85 +299,114 @@ onUnmounted(() => {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
 }
 
 .nav-link:hover {
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
 }
 
 .nav-link.active {
   background: rgba(201, 162, 39, 0.8);
   color: #3d2914;
   font-weight: 600;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(201, 162, 39, 0.4);
 }
 
-/* 下拉菜单 */
+.nav-link:active {
+  transform: scale(0.95);
+  transition: transform 0.1s ease;
+}
+
+/* 导航链接点击动画 */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.5);
+  opacity: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+}
+
+.nav-link:active::after {
+  width: 100px;
+  height: 100px;
+  opacity: 1;
+}
+
+/* 下拉菜单容器样式 */
 .nav-dropdown {
   position: relative;
 }
 
+/* 下拉菜单按钮样式 */
 .nav-dropdown-toggle {
-  color: #f5e6c8;
-  background: transparent;
+  background: none;
   border: none;
+  color: #f5e6c8;
   padding: 0.5rem 1rem;
   border-radius: 20px;
   font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
 }
 
 .nav-dropdown-toggle:hover {
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
   transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 
-.dropdown-arrow {
-  display: inline-block;
-  width: 0;
-  height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 5px solid #f5e6c8;
-  transition: transform 0.3s ease;
+.nav-dropdown-toggle:active {
+  transform: scale(0.95);
+  transition: transform 0.1s ease;
 }
 
-.dropdown-arrow.rotate {
-  transform: rotate(180deg);
+.nav-dropdown-toggle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.5);
+  opacity: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
 }
 
+.nav-dropdown-toggle:active::after {
+  width: 100px;
+  height: 100px;
+  opacity: 1;
+}
+
+/* 下拉菜单样式 */
 .nav-dropdown-menu {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 0.5rem;
-  background: rgba(61, 41, 20, 0.95);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  background: #3d2914;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   padding: 0.5rem 0;
   min-width: 180px;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-10px);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(15px);
-  border: 1px solid rgba(201, 162, 39, 0.3);
-  z-index: 1000;
+  transition: all 0.3s ease;
+  z-index: 100;
 }
 
 .nav-dropdown-menu.open {
@@ -413,81 +419,66 @@ onUnmounted(() => {
   display: block;
   color: #f5e6c8;
   text-decoration: none;
-  padding: 0.75rem 1.5rem;
+  padding: 0.5rem 1.5rem;
   transition: all 0.3s ease;
-  font-size: 0.9rem;
-  position: relative;
 }
 
 .nav-dropdown-item:hover {
-  background: rgba(201, 162, 39, 0.3);
+  background: rgba(255, 255, 255, 0.15);
   color: #fff;
   padding-left: 2rem;
 }
 
 .nav-dropdown-item.active {
-  background: rgba(201, 162, 39, 0.6);
+  background: rgba(201, 162, 39, 0.8);
   color: #3d2914;
   font-weight: 600;
 }
 
-/* 移动端下拉菜单 */
-.mobile-nav-dropdown {
-  margin-bottom: 0.5rem;
+/* 移动端导航链接点击动画 */
+.mobile-nav-link:active {
+  transform: scale(0.95);
+  transition: transform 0.1s ease;
 }
 
 .mobile-nav-dropdown-toggle {
-  width: 100%;
-  color: #f5e6c8;
-  background: rgba(255, 255, 255, 0.1);
+  background: none;
   border: none;
+  color: #f5e6c8;
   padding: 1rem;
+  width: 100%;
   text-align: left;
-  font-size: 1rem;
   cursor: pointer;
+  transition: all 0.3s ease;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-radius: 8px;
-  transition: all 0.3s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.mobile-nav-dropdown-toggle:hover {
-  background: rgba(255, 255, 255, 0.15);
+.mobile-nav-dropdown-toggle:active {
+  transform: scale(0.95);
+  transition: transform 0.1s ease;
 }
 
-.mobile-nav-dropdown-menu {
-  margin-left: 1rem;
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s ease;
+.mobile-nav-dropdown-item:active {
+  transform: scale(0.95);
+  transition: transform 0.1s ease;
 }
 
-.mobile-nav-dropdown-menu.open {
-  max-height: 300px;
+/* 下拉箭头动画 */
+.dropdown-arrow {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #f5e6c8;
+  transition: transform 0.3s ease;
 }
 
-.mobile-nav-dropdown-item {
-  display: block;
-  color: #f5e6c8;
-  text-decoration: none;
-  padding: 0.75rem 1rem;
-  transition: all 0.3s ease;
-  font-size: 0.9rem;
-  border-left: 3px solid transparent;
-}
-
-.mobile-nav-dropdown-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  padding-left: 1.5rem;
-  border-left-color: #c9a227;
-}
-
-.mobile-nav-dropdown-item.active {
-  background: rgba(201, 162, 39, 0.6);
-  color: #3d2914;
-  font-weight: 600;
-  border-left-color: #c9a227;
+.dropdown-arrow.rotate {
+  transform: rotate(180deg);
 }
 
 /* 移动端菜单按钮 */

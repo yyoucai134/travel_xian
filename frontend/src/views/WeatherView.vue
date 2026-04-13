@@ -76,41 +76,64 @@ const loadWeatherData = async () => {
   
   try {
     // 调用API获取完整天气数据
+    console.log('开始获取天气数据...');
     const result = await getFullWeather('610100'); // 610100是西安的城市编码
-    const data = result.data;
+    console.log('API响应:', result);
     
-    // 处理实时天气数据
-    if (data.lives && data.lives.length > 0) {
-      const liveData = data.lives[0];
-      weatherData.value.current = {
-        date: new Date().toISOString().split('T')[0],
-        temperature: parseInt(liveData.temperature),
-        weather: liveData.weather,
-        wind: `${liveData.winddirection}风 ${liveData.windpower}级`,
-        humidity: `${liveData.humidity}%`,
-        icon: liveData.weather
-      };
-    }
-    
-    // 处理天气预报数据
-    if (data.forecasts && data.forecasts.length > 0) {
-      const forecastData = data.forecasts[0];
-      console.log('预报数据:', forecastData);
-      if (forecastData.casts && forecastData.casts.length > 0) {
-        console.log('预报详情:', forecastData.casts);
-        // 只取未来三天的预报（从第二天开始）
-        const casts = forecastData.casts.slice(1, 4);
-        weatherData.value.forecast = casts.map((cast: any) => ({
-          date: cast.date,
-          temperature: `${cast.nighttemp}°C-${cast.daytemp}°C`,
-          weather: cast.dayweather,
-          icon: cast.dayweather
-        }));
+    // 检查响应是否成功
+    if (result.code === 0) {
+      const data = result.data;
+      console.log('天气数据:', data);
+      
+      // 处理实时天气数据 - 从forecasts中获取今日天气作为实时天气
+        if (data.forecasts && data.forecasts.length > 0) {
+          const forecastData = data.forecasts[0];
+          if (forecastData.casts && forecastData.casts.length > 0) {
+            const todayCast = forecastData.casts[0];
+            weatherData.value.current = {
+              date: todayCast.date,
+              temperature: parseInt(todayCast.daytemp),
+              weather: todayCast.dayweather,
+              wind: `${todayCast.daywind}风 ${todayCast.daypower}级`,
+              humidity: '50%', // 预报数据中没有湿度信息，使用默认值
+              icon: todayCast.dayweather
+            };
+          }
+        }
+      
+      // 处理天气预报数据
+      if (data.forecasts && data.forecasts.length > 0) {
+        const forecastData = data.forecasts[0];
+        console.log('预报数据:', forecastData);
+        if (forecastData.casts && forecastData.casts.length > 0) {
+          console.log('预报详情:', forecastData.casts);
+          // 只取未来三天的预报（从第二天开始）
+          const casts = forecastData.casts.slice(1, 4);
+          weatherData.value.forecast = casts.map((cast: any) => ({
+            date: cast.date,
+            temperature: `${cast.nighttemp}°C-${cast.daytemp}°C`,
+            weather: cast.dayweather,
+            icon: cast.dayweather
+          }));
+        }
       }
+    } else {
+      error.value = `获取天气数据失败: ${result.message}`;
+      console.error('API返回错误:', result.message);
     }
-  } catch (err) {
-    error.value = '获取天气数据失败，请稍后重试';
+  } catch (err: any) {
     console.error('获取天气数据失败:', err);
+    if (err.response) {
+      // 服务器返回错误状态码
+      error.value = `获取天气数据失败: ${err.response.status} ${err.response.statusText}`;
+      console.error('响应数据:', err.response.data);
+    } else if (err.request) {
+      // 请求已发送但没有收到响应
+      error.value = '获取天气数据失败: 服务器无响应，请检查后端服务是否运行';
+    } else {
+      // 请求配置出错
+      error.value = `获取天气数据失败: ${err.message}`;
+    }
   } finally {
     loading.value = false;
   }
@@ -253,6 +276,14 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  transition: all 0.3s ease;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+
+  &:hover {
+    transform: perspective(1000px) rotateX(5deg) rotateY(5deg) translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
 }
 
 .weather-date {

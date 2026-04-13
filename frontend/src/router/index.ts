@@ -7,7 +7,7 @@ import CrowdStatusView from "../views/CrowdStatusView.vue";
 import AiFoodRecognitionView from "../views/AiFoodRecognitionView.vue";
 import SmartItineraryView from "../views/SmartItineraryView.vue";
 import WeatherView from "../views/WeatherView.vue";
-import NearbyFacilitiesView from "../views/NearbyFacilitiesView.vue";
+import FacilityView from "../views/FacilityView.vue";
 import CulturalEventsView from "../views/CulturalEventsView.vue";
 import FeedbackView from "../views/FeedbackView.vue";
 import CommunityView from "../views/CommunityView.vue";
@@ -23,7 +23,7 @@ export default createRouter({
     { path: "/ai-food-recognition", name: "ai-food-recognition", component: AiFoodRecognitionView },
     { path: "/smart-itinerary", name: "smart-itinerary", component: SmartItineraryView },
     { path: "/weather", name: "weather", component: WeatherView },
-    { path: "/nearby-facilities", name: "nearby-facilities", component: NearbyFacilitiesView },
+    { path: "/nearby-facilities", name: "nearby-facilities", component: FacilityView },
     { path: "/cultural-events", name: "cultural-events", component: CulturalEventsView },
     { path: "/feedback", name: "feedback", component: FeedbackView },
     { path: "/community", name: "community", component: CommunityView },
