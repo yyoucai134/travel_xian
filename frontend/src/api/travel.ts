@@ -50,4 +50,18 @@ export async function generatePost(data: {
   return post;
 }
 
+export async function getNearbyFacilities(latitude: number, longitude: number, type: string) {
+  const { data } = await http.get<ApiEnvelope<any>>("/api/facilities/nearby", {
+    params: { latitude, longitude, type }
+  });
+  return data;
+}
+
+export async function getFullWeather(cityCode: string) {
+  const { data } = await http.get<ApiEnvelope<any>>("/api/weather/full", {
+    params: { cityCode }
+  });
+  return data;
+}
+
 

@@ -98,6 +98,20 @@ import { RouterLink } from 'vue-router';
   outline: none;
   position: relative;
   overflow: hidden;
+  transition: all 0.3s ease;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+
+  &:hover {
+    transform: perspective(1000px) rotateX(5deg) rotateY(5deg) translateY(-10px);
+    box-shadow: 0 12px 24px 0 rgba(139, 69, 19, 0.2);
+    border-color: #c9a227;
+  }
+
+  &:active {
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(-5px);
+    box-shadow: 0 6px 12px 0 rgba(139, 69, 19, 0.15);
+  }
   min-width: 0;
   min-height: 0;
   padding: 1.5rem 1.1rem 1.1rem 1.1rem;
