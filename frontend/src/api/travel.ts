@@ -111,4 +111,69 @@ export async function getPerformancesByCategory(category: string) {
   return data;
 }
 
+export type Museum = {
+  id: number;
+  name: string;
+  address: string;
+  contact: string | null;
+  openingHours: string;
+  ticketPrice: string | null;
+  description: string | null;
+  imageUrl: string | null;
+  maxDailyVisitors: number;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+};
 
+export type MuseumSchedule = {
+  id: number;
+  museumId: number;
+  date: string;
+  timeSlot: string;
+  capacity: number;
+  remaining: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Reservation = {
+  id: number;
+  museumId: number;
+  scheduleId: number;
+  name: string;
+  phone: string;
+  idCard: string | null;
+  visitors: number;
+  reservationCode: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export async function getMuseums() {
+  const { data } = await http.get<ApiEnvelope<Museum[]>>("/api/museums");
+  return data;
+}
+
+export async function getMuseumById(id: number) {
+  const { data } = await http.get<ApiEnvelope<Museum>>(`/api/museums/${id}`);
+  return data;
+}
+
+export async function getMuseumSchedules(museumId: number) {
+  const { data } = await http.get<ApiEnvelope<MuseumSchedule[]>>(`/api/museums/${museumId}/schedules`);
+  return data;
+}
+
+export async function createReservation(reservation: {
+  museumId: number;
+  scheduleId: number;
+  name: string;
+  phone: string;
+  idCard: string;
+  visitors: number;
+}) {
+  const { data } = await http.post<ApiEnvelope<Reservation>>("/api/reservations", reservation);
+  return data;
+}

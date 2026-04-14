@@ -31,7 +31,7 @@ const navItems = [
       { path: "/ai-food-recognition", name: "AI美食识别" },
       { path: "/weather", name: "天气" },
       { path: "/nearby-facilities", name: "附近设施" },
-      { path: "/cultural-events", name: "文化活动" }
+      { path: "/museum-reservation", name: "文博预约" }
     ]
   },
   {
@@ -242,17 +242,29 @@ onUnmounted(() => {
   font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   display: flex;
   flex-direction: column;
+  /* 背景纹理 - 几何化城墙轮廓 */
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.8) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: center center;
 }
 
 /* 头部导航 */
 .header {
-  background: linear-gradient(135deg, #3d2914 0%, #6b4423 50%, #8b5a2b 100%);
+  background: linear-gradient(135deg, #a81c00 0%, #c44536 50%, #a81c00 100%); /* 朱砂红 */
   color: #faf6ef;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   position: sticky;
   top: 0;
   z-index: 100;
   transition: all 0.3s ease;
+  /* 窗棂纹理 */
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: center center;
 }
 
 .header-container {
@@ -621,6 +633,12 @@ onUnmounted(() => {
   color: #f5e6c8;
   padding: 2rem 0 1rem;
   margin-top: 2rem;
+  /* 窗棂纹理 */
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: center center;
 }
 
 .footer-container {
