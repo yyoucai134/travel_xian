@@ -33,7 +33,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiResponse<Void> handleOther(Exception e) {
-        log.error("Unhandled error", e);
-        return ApiResponse.fail(500, "服务器内部错误");
+        System.err.println("=== GLOBAL EXCEPTION HANDLER ===");
+        System.err.println("Error message: " + e.getMessage());
+        System.err.println("Error class: " + e.getClass().getName());
+        e.printStackTrace();
+        log.error("Unhandled error: {}", e.getMessage(), e);
+        return ApiResponse.fail(500, "服务器内部错误: " + e.getMessage());
     }
 }

@@ -8,9 +8,10 @@ import AiFoodRecognitionView from "../views/AiFoodRecognitionView.vue";
 import SmartItineraryView from "../views/SmartItineraryView.vue";
 import WeatherView from "../views/WeatherView.vue";
 import FacilityView from "../views/FacilityView.vue";
-import CulturalEventsView from "../views/CulturalEventsView.vue";
 import FeedbackView from "../views/FeedbackView.vue";
 import CommunityView from "../views/CommunityView.vue";
+import MuseumReservationView from "../views/MuseumReservationView.vue";
+import MuseumDetailView from "../views/MuseumDetailView.vue";
 
 export default createRouter({
   history: createWebHistory(),
@@ -24,8 +25,9 @@ export default createRouter({
     { path: "/smart-itinerary", name: "smart-itinerary", component: SmartItineraryView },
     { path: "/weather", name: "weather", component: WeatherView },
     { path: "/nearby-facilities", name: "nearby-facilities", component: FacilityView },
-    { path: "/cultural-events", name: "cultural-events", component: CulturalEventsView },
     { path: "/feedback", name: "feedback", component: FeedbackView },
     { path: "/community", name: "community", component: CommunityView },
+    { path: "/museum-reservation", name: "museum-reservation", component: MuseumReservationView },
+    { path: "/museum-reservation/:id", name: "museum-detail", component: MuseumDetailView },
   ],
 });
