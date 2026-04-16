@@ -27,26 +27,29 @@ const commonQuestions = [
 async function send() {
   if (!input.value.trim()) return;
   
-  // 添加用户消息到对话历史
+  const userMessage = input.value;
+  
   conversation.value.push({
     role: 'user',
-    content: input.value
+    content: userMessage
   });
   
   loading.value = true;
   error.value = '';
   
   try {
-    // 构建包含上下文的消息
-    const contextMessage = buildContextMessage();
-    const res = await aiChat(contextMessage);
+    const history = conversation.value.slice(0, -1).map(msg => ({
+      role: msg.role,
+      content: msg.content
+    }));
+    
+    const res = await aiChat(userMessage, history);
     
     if (res.code !== 0) {
       error.value = res.message || "错误";
       return;
     }
     
-    // 添加AI回复到对话历史
     conversation.value.push({
       role: 'assistant',
       content: res.data?.reply || ""
@@ -57,20 +60,6 @@ async function send() {
     loading.value = false;
     input.value = "";
   }
-}
-
-// 构建包含上下文的消息
-function buildContextMessage() {
-  let context = "你是西安旅游智能助手，需要根据上下文回答用户问题。\n";
-  context += "上下文：\n";
-  
-  // 只取最近的5条消息作为上下文，避免消息过长
-  const recentMessages = conversation.value.slice(-5);
-  recentMessages.forEach((msg: { role: 'user' | 'assistant'; content: string }) => {
-    context += `${msg.role === 'user' ? '用户' : '助手'}: ${msg.content}\n`;
-  });
-  
-  return context;
 }
 
 // 快速提问

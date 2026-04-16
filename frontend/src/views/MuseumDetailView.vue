@@ -69,7 +69,7 @@ const validateIdCard = () => {
   
   const idCardRegex = /(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)/;
   if (!idCardRegex.test(idCard)) {
-    formErrors.value.idCard = '身份证号码格式不正确，请输入15位或18位有效的身份证号码';
+    formErrors.value.idCard = '身份证号码格式不正确，请输入18位有效的身份证号码';
     return false;
   }
   
@@ -147,7 +147,7 @@ const submitReservation = async () => {
   }
   
   if (!selectedSchedule.value) {
-    errorMessage.value = '请选择预约时段';
+    errorMessage.value = '请选择预约日期';
     return;
   }
   
@@ -252,7 +252,7 @@ const makeAnotherReservation = () => {
         </div>
 
         <div class="reservation-section">
-          <h2 class="section-title">选择预约时段</h2>
+          <h2 class="section-title">选择预约日期</h2>
           <div class="schedules-grid">
             <div 
               v-for="schedule in schedules" 
@@ -262,7 +262,7 @@ const makeAnotherReservation = () => {
               @click="schedule.remaining > 0 && selectSchedule(schedule)"
             >
               <div class="schedule-date">{{ schedule.date }}</div>
-              <div class="schedule-time">{{ schedule.timeSlot }}</div>
+              <div class="schedule-time">全天开放</div>
               <div class="schedule-remaining">
                 <span class="remaining-label">剩余名额：</span>
                 <span class="remaining-count" :class="{ 'low': schedule.remaining < 10 }">
@@ -273,7 +273,7 @@ const makeAnotherReservation = () => {
           </div>
 
           <div v-if="schedules.length === 0" class="empty-schedules">
-            <p>暂无可预约时段</p>
+            <p>暂无可预约日期</p>
           </div>
         </div>
 
@@ -316,7 +316,7 @@ const makeAnotherReservation = () => {
                 @blur="validateIdCard"
                 class="form-input"
                 :class="{ 'error': formErrors.idCard }"
-                placeholder="请输入15位或18位身份证号码"
+                placeholder="请输入18位身份证号码"
                 maxlength="18"
               />
               <span class="error-message" v-if="formErrors.idCard">{{ formErrors.idCard }}</span>
@@ -552,7 +552,7 @@ const makeAnotherReservation = () => {
 
 .schedules-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 15px;
 }
 
@@ -560,12 +560,24 @@ const makeAnotherReservation = () => {
   background: #f9f5ee;
   border: 2px solid transparent;
   border-radius: 10px;
-  padding: 20px;
+  padding: 15px;
   cursor: pointer;
   transition: all 0.3s ease;
   text-align: center;
   position: relative;
   overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+  .schedules-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .schedules-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .schedule-card::before {

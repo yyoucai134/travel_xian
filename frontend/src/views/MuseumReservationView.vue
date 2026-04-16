@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { getMuseums, type Museum } from '../api/travel';
+import { getMuseums, searchMuseums, type Museum } from '../api/travel';
 
 const router = useRouter();
 const museums = ref<Museum[]>([]);
 const loading = ref(true);
+const searchKeyword = ref('');
+const searchLoading = ref(false);
 
 onMounted(async () => {
   try {
@@ -18,8 +20,48 @@ onMounted(async () => {
   }
 });
 
+const filteredMuseums = computed(() => {
+  if (!searchKeyword.value.trim()) {
+    return museums.value;
+  }
+  return museums.value;
+});
+
 const goToReservation = (museumId: number) => {
   router.push(`/museum-reservation/${museumId}`);
+};
+
+const getImageUrl = (museum: Museum) => {
+  if (museum.imageUrl) {
+    return museum.imageUrl;
+  }
+  return '';
+};
+
+const handleSearch = async () => {
+  if (!searchKeyword.value.trim()) {
+    // 如果搜索关键词为空，重新获取所有博物馆
+    loading.value = true;
+    try {
+      const response = await getMuseums();
+      museums.value = response.data || [];
+    } catch (error) {
+      console.error('获取博物馆列表失败:', error);
+    } finally {
+      loading.value = false;
+    }
+    return;
+  }
+  
+  searchLoading.value = true;
+  try {
+    const response = await searchMuseums(searchKeyword.value);
+    museums.value = response.data || [];
+  } catch (error) {
+    console.error('搜索博物馆失败:', error);
+  } finally {
+    searchLoading.value = false;
+  }
 };
 </script>
 
@@ -33,15 +75,35 @@ const goToReservation = (museumId: number) => {
     </div>
 
     <div class="container">
+      <div class="search-bar">
+        <input 
+          v-model="searchKeyword" 
+          type="text" 
+          placeholder="搜索博物馆名称..." 
+          class="search-input"
+          @input="handleSearch"
+        />
+        <span class="search-icon" :class="{ 'loading': searchLoading }">
+          {{ searchLoading ? '⏳' : '🔍' }}
+        </span>
+      </div>
+
       <div v-if="loading" class="loading">
         <div class="spinner"></div>
         <p>加载中...</p>
       </div>
 
       <div v-else class="museum-grid">
-        <div v-for="museum in museums" :key="museum.id" class="museum-card">
+        <div v-for="museum in filteredMuseums" :key="museum.id" class="museum-card">
           <div class="museum-image">
-            <div class="museum-image-placeholder">
+            <img 
+              v-if="getImageUrl(museum)" 
+              :src="getImageUrl(museum)" 
+              :alt="museum.name"
+              class="museum-img"
+              @error="($event.target as HTMLImageElement).style.display='none'"
+            />
+            <div v-else class="museum-image-placeholder">
               <span class="museum-icon">🏛️</span>
             </div>
           </div>
@@ -53,13 +115,13 @@ const goToReservation = (museumId: number) => {
                 <span class="detail-icon">📍</span>
                 <span class="detail-text">{{ museum.address }}</span>
               </div>
-              <div class="detail-item">
+              <div v-if="museum.openingHours && museum.openingHours.trim()" class="detail-item">
                 <span class="detail-icon">🕐</span>
                 <span class="detail-text">{{ museum.openingHours }}</span>
               </div>
-              <div class="detail-item">
+              <div v-if="museum.ticketPrice && museum.ticketPrice.trim()" class="detail-item">
                 <span class="detail-icon">💰</span>
-                <span class="detail-text">{{ museum.ticketPrice || '免费' }}</span>
+                <span class="detail-text">{{ museum.ticketPrice }}</span>
               </div>
             </div>
             <button class="reserve-btn" @click="goToReservation(museum.id)">
@@ -69,8 +131,8 @@ const goToReservation = (museumId: number) => {
         </div>
       </div>
 
-      <div v-if="museums.length === 0 && !loading" class="empty-state">
-        <p>暂无博物馆信息</p>
+      <div v-if="filteredMuseums.length === 0 && !loading" class="empty-state">
+        <p>{{ searchKeyword ? '未找到匹配的博物馆' : '暂无博物馆信息' }}</p>
       </div>
     </div>
   </div>
@@ -119,6 +181,38 @@ const goToReservation = (museumId: number) => {
   padding: 0 20px 40px;
 }
 
+.search-bar {
+  position: relative;
+  margin-bottom: 30px;
+  max-width: 500px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 14px 50px 14px 20px;
+  border: 2px solid #e0dbd3;
+  border-radius: 10px;
+  font-size: 1rem;
+  background: white;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #a81c00;
+  box-shadow: 0 2px 12px rgba(168, 28, 0, 0.15);
+}
+
+.search-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  opacity: 0.5;
+}
+
 .loading {
   display: flex;
   flex-direction: column;
@@ -144,9 +238,22 @@ const goToReservation = (museumId: number) => {
 
 .museum-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
   margin-top: 20px;
+}
+
+/* 响应式布局 */
+@media (max-width: 1024px) {
+  .museum-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .museum-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .museum-card {
@@ -157,6 +264,7 @@ const goToReservation = (museumId: number) => {
   transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
 
 .museum-card:hover {
@@ -165,13 +273,19 @@ const goToReservation = (museumId: number) => {
 }
 
 .museum-image {
-  height: 200px;
+  height: 180px;
   background: linear-gradient(135deg, #e8e4dc 0%, #d4cfc4 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   overflow: hidden;
+}
+
+.museum-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .museum-image-placeholder {
