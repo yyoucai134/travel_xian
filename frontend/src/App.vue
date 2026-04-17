@@ -13,15 +13,14 @@ const navItems = [
   {
     name: "景区信息",
     children: [
-      { path: "/attractions", name: "热门景点排行" },
-      { path: "/attraction-detail/1", name: "景点详情" },
+      { path: "/attractions", name: "景点大全" },
       { path: "/crowd-status", name: "人流状态" }
     ]
   },
   {
     name: "热门景区推荐",
     children: [
-      { path: "/attractions", name: "核心景区信息" }
+      { path: "/hot-attractions", name: "热门景区排行" }
     ]
   },
   {
@@ -37,16 +36,15 @@ const navItems = [
   {
     name: "用户反馈",
     children: [
-      { path: "/feedback", name: "客服热线" },
-      { path: "/feedback", name: "个人建议" },
-      { path: "/feedback", name: "我要吐槽" }
+      { path: "/hotline", name: "客服热线" },
+      { path: "/feedback", name: "反馈表单" }
     ]
   },
   {
     name: "游客社区",
     children: [
       { path: "/community", name: "社区互动" },
-      { path: "/ai-demo", name: "AI智能生成贴文" }
+      { path: "/ai-demo", name: "AI智能对话" }
     ]
   },
   {
@@ -97,42 +95,45 @@ onUnmounted(() => {
     <header class="header" :class="{ 'scrolled': isScrolled }">
       <div class="header-container">
         <h1 class="logo">
-          <RouterLink to="/">西安文旅</RouterLink>
+          <RouterLink to="/">
+            <span class="logo-icon">🎎</span>
+            西安文旅
+          </RouterLink>
         </h1>
-        
+
         <!-- 桌面导航 -->
         <nav class="desktop-nav">
           <template v-for="(item, index) in navItems" :key="index">
             <!-- 普通链接 -->
-            <RouterLink 
-              v-if="item.path" 
-              :to="item.path"
-              class="nav-link"
-              active-class="active"
+            <RouterLink
+                v-if="item.path"
+                :to="item.path"
+                class="nav-link"
+                active-class="active"
             >
               {{ item.name }}
             </RouterLink>
-            
+
             <!-- 下拉菜单 -->
             <div v-else class="nav-dropdown" @click.stop>
-              <button 
-                class="nav-dropdown-toggle"
-                @click="toggleDropdown(item.name)"
+              <button
+                  class="nav-dropdown-toggle"
+                  @click="toggleDropdown(item.name)"
               >
                 {{ item.name }}
                 <span class="dropdown-arrow" :class="{ 'rotate': activeDropdown === item.name }"></span>
               </button>
-              <div 
-                class="nav-dropdown-menu"
-                :class="{ 'open': activeDropdown === item.name }"
+              <div
+                  class="nav-dropdown-menu"
+                  :class="{ 'open': activeDropdown === item.name }"
               >
-                <RouterLink 
-                  v-for="(child, childIndex) in item.children" 
-                  :key="childIndex"
-                  :to="child.path"
-                  class="nav-dropdown-item"
-                  active-class="active"
-                  @click="closeDropdown"
+                <RouterLink
+                    v-for="(child, childIndex) in item.children"
+                    :key="childIndex"
+                    :to="child.path"
+                    class="nav-dropdown-item"
+                    active-class="active"
+                    @click="closeDropdown"
                 >
                   {{ child.name }}
                 </RouterLink>
@@ -140,47 +141,47 @@ onUnmounted(() => {
             </div>
           </template>
         </nav>
-        
+
         <!-- 移动端菜单按钮 -->
         <button class="menu-toggle" @click="toggleMenu">
           <span class="menu-icon"></span>
         </button>
       </div>
-      
+
       <!-- 移动端导航菜单 -->
       <nav class="mobile-nav" :class="{ 'open': isMenuOpen }">
         <template v-for="(item, index) in navItems" :key="index">
           <!-- 普通链接 -->
-          <RouterLink 
-            v-if="item.path" 
-            :to="item.path"
-            class="mobile-nav-link"
-            active-class="active"
-            @click="isMenuOpen = false"
+          <RouterLink
+              v-if="item.path"
+              :to="item.path"
+              class="mobile-nav-link"
+              active-class="active"
+              @click="isMenuOpen = false"
           >
             {{ item.name }}
           </RouterLink>
-          
+
           <!-- 移动端下拉菜单 -->
           <div v-else class="mobile-nav-dropdown">
-            <button 
-              class="mobile-nav-dropdown-toggle"
-              @click="toggleDropdown(item.name)"
+            <button
+                class="mobile-nav-dropdown-toggle"
+                @click="toggleDropdown(item.name)"
             >
               {{ item.name }}
               <span class="dropdown-arrow" :class="{ 'rotate': activeDropdown === item.name }"></span>
             </button>
-            <div 
-              class="mobile-nav-dropdown-menu"
-              :class="{ 'open': activeDropdown === item.name }"
+            <div
+                class="mobile-nav-dropdown-menu"
+                :class="{ 'open': activeDropdown === item.name }"
             >
-              <RouterLink 
-                v-for="(child, childIndex) in item.children" 
-                :key="childIndex"
-                :to="child.path"
-                class="mobile-nav-dropdown-item"
-                active-class="active"
-                @click="isMenuOpen = false; closeDropdown"
+              <RouterLink
+                  v-for="(child, childIndex) in item.children"
+                  :key="childIndex"
+                  :to="child.path"
+                  class="mobile-nav-dropdown-item"
+                  active-class="active"
+                  @click="isMenuOpen = false; closeDropdown"
               >
                 {{ child.name }}
               </RouterLink>
@@ -189,21 +190,21 @@ onUnmounted(() => {
         </template>
       </nav>
     </header>
-    
+
     <!-- 面包屑导航 -->
     <div class="breadcrumb">
       <div class="breadcrumb-container">
         <RouterLink to="/" class="breadcrumb-item">首页</RouterLink>
-        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-separator">❯</span>
         <span class="breadcrumb-item current">{{ route.name || '当前页面' }}</span>
       </div>
     </div>
-    
+
     <!-- 主内容区 -->
     <main class="main">
       <RouterView />
     </main>
-    
+
     <!-- 底部信息栏 -->
     <footer class="footer">
       <div class="footer-container">
@@ -219,10 +220,10 @@ onUnmounted(() => {
         <div class="footer-section">
           <h3>快速链接</h3>
           <ul>
-            <li><RouterLink to="/attractions">热门景点</RouterLink></li>
+            <li><RouterLink to="/attractions">景点大全</RouterLink></li>
+            <li><RouterLink to="/hot-attractions">热门景区排行</RouterLink></li>
             <li><RouterLink to="/smart-itinerary">智能行程</RouterLink></li>
             <li><RouterLink to="/community">游客社区</RouterLink></li>
-            <li><RouterLink to="/feedback">用户反馈</RouterLink></li>
           </ul>
         </div>
       </div>
@@ -234,37 +235,44 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* 全局样式 */
+/* 全局样式重置 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 古风样式 */
 .layout {
   min-height: 100vh;
   background: linear-gradient(135deg, #f7f3ed 0%, #f9f5ee 100%);
   color: #2c2416;
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "Microsoft YaHei", "SimSun", "STSong", serif;
   display: flex;
   flex-direction: column;
-  /* 背景纹理 - 几何化城墙轮廓 */
+  /* 古典纹理 - 宣纸效果 */
   background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.8) 1px, transparent 1px);
+    linear-gradient(rgba(168, 28, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 28, 0, 0.03) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: center center;
 }
 
-/* 头部导航 */
 .header {
   background: linear-gradient(135deg, #a81c00 0%, #c44536 50%, #a81c00 100%); /* 朱砂红 */
-  color: #faf6ef;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   position: sticky;
   top: 0;
   z-index: 100;
   transition: all 0.3s ease;
-  /* 窗棂纹理 */
+  /* 古典窗棂纹理 */
   background-image: 
     linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: center center;
+  border-bottom: 3px solid #c9a227;
 }
 
 .header-container {
@@ -278,32 +286,38 @@ onUnmounted(() => {
 
 .logo {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.8rem;
   font-weight: bold;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.2em;
+  font-family: "STZhongsong", "SimSun", serif;
 }
 
 .logo a {
-  color: #faf6ef;
+  color: #fff;
   text-decoration: none;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   transition: transform 0.3s ease;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  font-weight: bold;
 }
 
 .logo a:hover {
   transform: scale(1.05);
 }
 
-/* 桌面导航 */
+.logo-icon {
+  font-size: 1.5rem;
+}
+
 .desktop-nav {
   display: flex;
   gap: 1rem;
 }
 
 .nav-link {
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   text-decoration: none;
   padding: 0.5rem 1rem;
   border-radius: 20px;
@@ -311,100 +325,65 @@ onUnmounted(() => {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .nav-link:hover {
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .nav-link.active {
   background: rgba(201, 162, 39, 0.8);
   color: #3d2914;
   font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-.nav-link:active {
-  transform: scale(0.95);
-  transition: transform 0.1s ease;
-}
-
-/* 导航链接点击动画 */
-.nav-link::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.5);
-  opacity: 0;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
-}
-
-.nav-link:active::after {
-  width: 100px;
-  height: 100px;
-  opacity: 1;
-}
-
-/* 下拉菜单容器样式 */
 .nav-dropdown {
   position: relative;
 }
 
-/* 下拉菜单按钮样式 */
 .nav-dropdown-toggle {
   background: none;
   border: none;
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   padding: 0.5rem 1rem;
   border-radius: 20px;
   font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .nav-dropdown-toggle:hover {
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-.nav-dropdown-toggle:active {
-  transform: scale(0.95);
-  transition: transform 0.1s ease;
+.dropdown-arrow {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #f8f4e8; /* 更温暖的白色，提高对比度 */
+  transition: transform 0.3s ease;
 }
 
-.nav-dropdown-toggle::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.5);
-  opacity: 0;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+.dropdown-arrow.rotate {
+  transform: rotate(180deg);
 }
 
-.nav-dropdown-toggle:active::after {
-  width: 100px;
-  height: 100px;
-  opacity: 1;
-}
-
-/* 下拉菜单样式 */
 .nav-dropdown-menu {
   position: absolute;
   top: 100%;
@@ -413,12 +392,13 @@ onUnmounted(() => {
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   padding: 0.5rem 0;
-  min-width: 180px;
+  min-width: 160px;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-10px);
   transition: all 0.3s ease;
   z-index: 100;
+  border: 1px solid #c9a227;
 }
 
 .nav-dropdown-menu.open {
@@ -429,16 +409,19 @@ onUnmounted(() => {
 
 .nav-dropdown-item {
   display: block;
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   text-decoration: none;
   padding: 0.5rem 1.5rem;
   transition: all 0.3s ease;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .nav-dropdown-item:hover {
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   padding-left: 2rem;
+  background-image: linear-gradient(90deg, rgba(201, 162, 39, 0.2) 0%, transparent 100%);
 }
 
 .nav-dropdown-item.active {
@@ -447,69 +430,20 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-/* 移动端导航链接点击动画 */
-.mobile-nav-link:active {
-  transform: scale(0.95);
-  transition: transform 0.1s ease;
-}
-
-.mobile-nav-dropdown-toggle {
-  background: none;
-  border: none;
-  color: #f5e6c8;
-  padding: 1rem;
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.mobile-nav-dropdown-toggle:active {
-  transform: scale(0.95);
-  transition: transform 0.1s ease;
-}
-
-.mobile-nav-dropdown-item:active {
-  transform: scale(0.95);
-  transition: transform 0.1s ease;
-}
-
-/* 下拉箭头动画 */
-.dropdown-arrow {
-  display: inline-block;
-  width: 0;
-  height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 5px solid #f5e6c8;
-  transition: transform 0.3s ease;
-}
-
-.dropdown-arrow.rotate {
-  transform: rotate(180deg);
-}
-
-/* 移动端菜单按钮 */
 .menu-toggle {
   display: none;
   background: none;
   border: none;
   cursor: pointer;
   padding: 0.5rem;
-  z-index: 101;
 }
 
 .menu-icon {
   display: block;
   width: 24px;
   height: 2px;
-  background: #faf6ef;
+  background: #f8f4e8; /* 更温暖的白色，提高对比度 */
   position: relative;
-  transition: all 0.3s ease;
 }
 
 .menu-icon::before,
@@ -518,8 +452,7 @@ onUnmounted(() => {
   position: absolute;
   width: 24px;
   height: 2px;
-  background: #faf6ef;
-  transition: all 0.3s ease;
+  background: #f8f4e8; /* 更温暖的白色，提高对比度 */
 }
 
 .menu-icon::before {
@@ -530,21 +463,6 @@ onUnmounted(() => {
   top: 8px;
 }
 
-.menu-toggle.active .menu-icon {
-  background: transparent;
-}
-
-.menu-toggle.active .menu-icon::before {
-  transform: rotate(45deg);
-  top: 0;
-}
-
-.menu-toggle.active .menu-icon::after {
-  transform: rotate(-45deg);
-  top: 0;
-}
-
-/* 移动端导航 */
 .mobile-nav {
   position: fixed;
   top: 0;
@@ -556,6 +474,7 @@ onUnmounted(() => {
   transition: right 0.3s ease;
   z-index: 100;
   padding: 80px 20px 20px;
+  border-left: 3px solid #c9a227;
 }
 
 .mobile-nav.open {
@@ -564,29 +483,57 @@ onUnmounted(() => {
 
 .mobile-nav-link {
   display: block;
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   text-decoration: none;
   padding: 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.3s ease;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
-.mobile-nav-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-  padding-left: 1.5rem;
+.mobile-nav-dropdown-toggle {
+  background: none;
+  border: none;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  padding: 1rem;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
-.mobile-nav-link.active {
-  background: rgba(201, 162, 39, 0.8);
-  color: #3d2914;
-  font-weight: 600;
+.mobile-nav-dropdown-toggle .dropdown-arrow {
+  border-top-color: #f8f4e8; /* 更温暖的白色，提高对比度 */
 }
 
-/* 面包屑导航 */
+.mobile-nav-dropdown-menu {
+  padding-left: 1rem;
+  display: none;
+}
+
+.mobile-nav-dropdown-menu.open {
+  display: block;
+}
+
+.mobile-nav-dropdown-item {
+  display: block;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  text-decoration: none;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
+}
+
 .breadcrumb {
   background: #fff;
   border-bottom: 1px solid #e5ddd0;
   padding: 0.5rem 0;
+  background-image: linear-gradient(90deg, rgba(168, 28, 0, 0.05) 0%, transparent 100%);
 }
 
 .breadcrumb-container {
@@ -597,28 +544,29 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
+  font-family: "Microsoft YaHei", "SimSun", serif;
 }
 
 .breadcrumb-item {
-  color: #6b6358;
+  color: #8b4513; /* 更深的棕色，提高对比度 */
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 .breadcrumb-item:hover {
-  color: #8b4513;
+  color: #a81c00;
 }
 
 .breadcrumb-item.current {
-  color: #8b4513;
+  color: #a81c00;
   font-weight: 500;
 }
 
 .breadcrumb-separator {
   color: #c9a227;
+  font-weight: bold;
 }
 
-/* 主内容区 */
 .main {
   flex: 1;
   max-width: 1200px;
@@ -627,18 +575,18 @@ onUnmounted(() => {
   animation: fadeIn 0.5s ease;
 }
 
-/* 底部信息栏 */
 .footer {
   background: linear-gradient(135deg, #3d2914 0%, #6b4423 100%);
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   padding: 2rem 0 1rem;
   margin-top: 2rem;
-  /* 窗棂纹理 */
+  /* 古典纹理 */
   background-image: 
     linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: center center;
+  border-top: 3px solid #c9a227;
 }
 
 .footer-container {
@@ -654,11 +602,11 @@ onUnmounted(() => {
   color: #c9a227;
   margin-bottom: 1rem;
   font-size: 1.1rem;
-}
-
-.footer-section p {
-  margin-bottom: 0.5rem;
-  line-height: 1.5;
+  font-family: "STZhongsong", "SimSun", serif;
+  border-bottom: 2px solid rgba(201, 162, 39, 0.3);
+  padding-bottom: 0.5rem;
+  display: inline-block;
+  font-weight: bold;
 }
 
 .footer-section ul {
@@ -671,26 +619,36 @@ onUnmounted(() => {
 }
 
 .footer-section ul li a {
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   text-decoration: none;
   transition: color 0.3s ease;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .footer-section ul li a:hover {
   color: #c9a227;
-  padding-left: 5px;
+  padding-left: 0.5rem;
+}
+
+.footer-section p {
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 400;
+  line-height: 1.5;
 }
 
 .footer-bottom {
   text-align: center;
   margin-top: 2rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(201, 162, 39, 0.3);
   font-size: 0.9rem;
-  opacity: 0.8;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  font-weight: 400;
 }
 
-/* 动画效果 */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -702,70 +660,35 @@ onUnmounted(() => {
   }
 }
 
-/* 响应式设计 */
-@media (max-width: 992px) {
-  .header-container {
-    padding: 0.75rem 1rem;
-  }
-  
-  .logo {
-    font-size: 1.3rem;
-  }
-  
-  .desktop-nav {
-    gap: 0.5rem;
-  }
-  
-  .nav-link {
-    padding: 0.4rem 0.8rem;
-    font-size: 0.9rem;
-  }
-  
-  .main {
-    padding: 1.5rem 1rem;
-  }
-}
-
 @media (max-width: 768px) {
-  .menu-toggle {
-    display: block;
-  }
-  
   .desktop-nav {
     display: none;
   }
-  
-  .breadcrumb-container {
-    padding: 0 1rem;
+
+  .menu-toggle {
+    display: block;
   }
-  
-  .footer-container {
-    padding: 0 1rem;
-    grid-template-columns: 1fr;
+
+  .header-container {
+    padding: 0.75rem 1rem;
+  }
+
+  .main {
+    padding: 1rem;
+  }
+
+  .logo {
+    font-size: 1.5rem;
   }
 }
 
 @media (max-width: 480px) {
-  .header-container {
-    padding: 0.5rem;
-  }
-  
   .logo {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
   }
   
-  .main {
-    padding: 1rem 0.5rem;
+  .logo-icon {
+    font-size: 1.2rem;
   }
-  
-  .footer {
-    padding: 1.5rem 0 0.5rem;
-  }
-}
-
-/* 滚动时的导航栏效果 */
-.header.scrolled {
-  padding: 0.5rem 0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 </style>

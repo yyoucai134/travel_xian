@@ -16,3 +16,4 @@ public class HealthController {
         return ApiResponse.ok(Map.of("status", "UP", "service", "travel-xian-api"));
     }
 }
+

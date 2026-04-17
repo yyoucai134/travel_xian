@@ -1,10 +1,24 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
+// 定义设施类型接口
+interface Facility {
+  id: string;
+  name: string;
+  type: 'parking' | 'restroom';
+  distance: string;
+  address: string;
+  availableSpaces?: string;
+  totalSpaces?: string;
+  openHours?: string;
+  cleanliness?: string;
+  facilities?: string;
+}
+
 const currentLocation = ref('大雁塔附近');
 const selectedFacility = ref('parking'); // parking, restroom
 const isLocating = ref(false);
-const facilities = ref([
+const facilities = ref<Facility[]>([
   {
     id: '1',
     name: '大雁塔地下停车场',
@@ -60,7 +74,7 @@ const locateMe = () => {
 };
 
 // 过滤设施
-const filteredFacilities = ref([]);
+const filteredFacilities = ref<Facility[]>([]);
 const updateFilteredFacilities = () => {
   filteredFacilities.value = facilities.value.filter(facility => facility.type === selectedFacility.value);
 };

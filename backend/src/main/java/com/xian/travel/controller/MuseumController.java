@@ -16,10 +16,22 @@ public class MuseumController {
     @Autowired
     private MuseumService museumService;
     
-    @GetMapping
-    public ApiResponse<List<Museum>> getAllMuseums() {
-        List<Museum> museums = museumService.getAllMuseums();
+    @GetMapping("/query")
+    public ApiResponse<List<Museum>> queryMuseums(@RequestParam(name = "keyword") String keyword) {
+        List<Museum> museums = museumService.searchMuseums(keyword);
         return ApiResponse.ok(museums);
+    }
+    
+    @GetMapping("/search")
+    public ApiResponse<List<Museum>> searchMuseums(@RequestParam(name = "keyword") String keyword) {
+        List<Museum> museums = museumService.searchMuseums(keyword);
+        return ApiResponse.ok(museums);
+    }
+    
+    @GetMapping("/schedules")
+    public ApiResponse<List<MuseumSchedule>> getSchedulesByMuseumId(@RequestParam Long museumId) {
+        List<MuseumSchedule> schedules = museumService.getSchedulesByMuseumId(museumId);
+        return ApiResponse.ok(schedules);
     }
     
     @GetMapping("/{id}")
@@ -31,9 +43,9 @@ public class MuseumController {
         return ApiResponse.ok(museum);
     }
     
-    @GetMapping("/{id}/schedules")
-    public ApiResponse<List<MuseumSchedule>> getSchedulesByMuseumId(@PathVariable Long id) {
-        List<MuseumSchedule> schedules = museumService.getSchedulesByMuseumId(id);
-        return ApiResponse.ok(schedules);
+    @GetMapping
+    public ApiResponse<List<Museum>> getAllMuseums() {
+        List<Museum> museums = museumService.getAllMuseums();
+        return ApiResponse.ok(museums);
     }
 }

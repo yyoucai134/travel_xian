@@ -11,7 +11,12 @@ public record AttractionResponse(
         String description,
         BigDecimal ticketPrice,
         String bookingNote,
-        CrowdLevel crowdLevel
+        CrowdLevel crowdLevel,
+        String address,
+        Double longitude,
+        Double latitude,
+        String openTime,
+        String imageUrl  // ========== 新增 ==========
 ) {
     public static AttractionResponse from(Attraction a) {
         return new AttractionResponse(
@@ -20,7 +25,12 @@ public record AttractionResponse(
                 a.getDescription(),
                 a.getTicketPrice(),
                 a.getBookingNote(),
-                a.getCrowdLevel()
+                a.getCrowdLevel(),
+                a.getAddress(),
+                a.getLongitude(),
+                a.getLatitude(),
+                a.getOpenTime(),
+                a.getImageUrl()  // ========== 新增 ==========
         );
     }
 }

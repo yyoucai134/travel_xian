@@ -7,6 +7,7 @@ public record PostGenerationRequest(
         @NotEmpty String topic,
         @NotEmpty String platform,
         @NotEmpty String style,
+        @NotEmpty String length,
         boolean includeImage
 ) {
 }

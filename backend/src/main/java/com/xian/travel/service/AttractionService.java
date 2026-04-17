@@ -14,9 +14,12 @@ import java.util.List;
 public class AttractionService {
 
     private final AttractionMapper attractionMapper;
+    private final AmapService amapService;
 
-    public AttractionService(AttractionMapper attractionMapper) {
+    public AttractionService(AttractionMapper attractionMapper,
+                             AmapService amapService) {
         this.attractionMapper = attractionMapper;
+        this.amapService = amapService;
     }
 
     @Transactional(readOnly = true)
@@ -38,4 +41,5 @@ public class AttractionService {
         }
         return AttractionResponse.from(a);
     }
+
 }
