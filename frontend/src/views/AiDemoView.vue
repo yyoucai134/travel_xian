@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { aiChat } from "../api/travel";
+import { marked } from "marked";
 
+// 对话相关状态
 const input = ref("");
 const loading = ref(false);
 const error = ref("");
@@ -37,9 +39,8 @@ async function send() {
   error.value = '';
   
   try {
-    // 构建包含上下文的消息
-    const contextMessage = buildContextMessage();
-    const res = await aiChat(contextMessage);
+    // 直接使用用户输入的原始消息
+    const res = await aiChat(input.value);
     
     if (res.code !== 0) {
       error.value = res.message || "错误";
@@ -49,7 +50,7 @@ async function send() {
     // 添加AI回复到对话历史
     conversation.value.push({
       role: 'assistant',
-      content: res.data?.reply || ""
+      content: typeof res.data === 'string' ? res.data : res.data?.reply || ""
     });
   } catch {
     error.value = "请求失败：请检查后端 DashScope 密钥与网络（见 README）。";
@@ -62,6 +63,7 @@ async function send() {
 // 构建包含上下文的消息
 function buildContextMessage() {
   let context = "你是西安旅游智能助手，需要根据上下文回答用户问题。\n";
+  context += "请确保回答与用户的问题相关，不要答非所问。\n";
   context += "上下文：\n";
   
   // 只取最近的5条消息作为上下文，避免消息过长
@@ -93,9 +95,12 @@ function clearConversation() {
 
 <template>
   <section class="ai-chat-container">
+    <h1>AI智能对话</h1>
+    
+    <!-- 智能对话 -->
     <div class="card">
-      <div class="chat-header">
-        <h2>AI 对话助手</h2>
+      <div class="card-header">
+        <h2>AI 智能对话</h2>
         <button class="clear-btn" @click="clearConversation">清空对话</button>
       </div>
       <p class="hint">后端走 Spring AI 的 OpenAI 兼容客户端，默认对接阿里云百炼；密钥请在后端配置 <code>DASHSCOPE_API_KEY</code>。</p>
@@ -107,9 +112,10 @@ function clearConversation() {
           :key="index" 
           :class="['message', message.role]"
         >
-          <div class="message-content">
+          <div class="message-content" v-if="message.role === 'user'">
             {{ message.content }}
           </div>
+          <div class="message-content" v-else v-html="marked(message.content)"></div>
         </div>
         <div v-if="loading" class="loading-message">
           <span class="loading-dots">AI正在思考</span>
@@ -157,6 +163,14 @@ function clearConversation() {
 .ai-chat-container {
   max-width: 800px;
   margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.ai-chat-container h1 {
+  color: #8b4513;
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 2rem;
 }
 
 .card {
@@ -164,18 +178,17 @@ function clearConversation() {
   border: 1px solid #e5ddd0;
   border-radius: 12px;
   padding: 1.5rem;
+  margin-bottom: 2rem;
 }
 
-.chat-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
+.card-header {
+  margin-bottom: 1.5rem;
 }
 
-h2 {
+.card-header h2 {
   margin-top: 0;
   color: #8b4513;
+  margin-bottom: 0.5rem;
 }
 
 .clear-btn {
@@ -185,6 +198,7 @@ h2 {
   border-radius: 4px;
   cursor: pointer;
   font-size: 0.875rem;
+  align-self: flex-start;
 }
 
 .clear-btn:hover {
@@ -197,6 +211,28 @@ h2 {
   margin-bottom: 1.5rem;
 }
 
+/* 按钮样式 */
+.btn {
+  background: #6b4423;
+  color: #fff;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+  background: #8b5a2b;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 对话部分样式 */
 .chat-history {
   max-height: 400px;
   overflow-y: auto;
@@ -268,21 +304,6 @@ h2 {
   resize: vertical;
 }
 
-.btn {
-  background: #6b4423;
-  color: #fff;
-  border: none;
-  padding: 0 1.5rem;
-  border-radius: 8px;
-  cursor: pointer;
-  align-self: flex-end;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .error-message {
   margin-bottom: 1rem;
   padding: 0.75rem;
@@ -331,17 +352,24 @@ code {
 }
 
 @media (max-width: 768px) {
+  .ai-chat-container {
+    padding: 1rem;
+  }
+  
   .input-area {
     flex-direction: column;
   }
   
   .btn {
     align-self: stretch;
-    padding: 0.75rem;
   }
   
   .message {
     max-width: 90%;
+  }
+  
+  .card {
+    padding: 1rem;
   }
 }
 </style>

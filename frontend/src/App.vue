@@ -37,16 +37,15 @@ const navItems = [
   {
     name: "用户反馈",
     children: [
-      { path: "/feedback", name: "客服热线" },
-      { path: "/feedback", name: "个人建议" },
-      { path: "/feedback", name: "我要吐槽" }
+      { path: "/hotline", name: "客服热线" },
+      { path: "/feedback", name: "反馈表单" }
     ]
   },
   {
     name: "游客社区",
     children: [
       { path: "/community", name: "社区互动" },
-      { path: "/ai-demo", name: "AI智能生成贴文" }
+      { path: "/ai-demo", name: "AI智能对话" }
     ]
   },
   {

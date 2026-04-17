@@ -10,7 +10,10 @@ import WeatherView from "../views/WeatherView.vue";
 import FacilityView from "../views/FacilityView.vue";
 import CulturalEventsView from "../views/CulturalEventsView.vue";
 import FeedbackView from "../views/FeedbackView.vue";
+import HotlineView from "../views/HotlineView.vue";
 import CommunityView from "../views/CommunityView.vue";
+import LoginView from "../views/LoginView.vue";
+import RegisterView from "../views/RegisterView.vue";
 
 export default createRouter({
   history: createWebHistory(),
@@ -26,6 +29,9 @@ export default createRouter({
     { path: "/nearby-facilities", name: "nearby-facilities", component: FacilityView },
     { path: "/cultural-events", name: "cultural-events", component: CulturalEventsView },
     { path: "/feedback", name: "feedback", component: FeedbackView },
+    { path: "/hotline", name: "hotline", component: HotlineView },
     { path: "/community", name: "community", component: CommunityView },
+    { path: "/login", name: "login", component: LoginView },
+    { path: "/register", name: "register", component: RegisterView },
   ],
 });

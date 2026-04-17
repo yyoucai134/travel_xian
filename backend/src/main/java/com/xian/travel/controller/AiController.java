@@ -1,56 +1,72 @@
 package com.xian.travel.controller;
 
 import com.xian.travel.common.ApiResponse;
-import com.xian.travel.dto.AiChatRequest;
-import com.xian.travel.dto.ItineraryRequest;
-import com.xian.travel.dto.ItineraryResponse;
 import com.xian.travel.dto.PostGenerationRequest;
 import com.xian.travel.dto.PostGenerationResponse;
-import com.xian.travel.service.AiAssistantService;
-import com.xian.travel.service.ItineraryService;
+import com.xian.travel.dto.PostOptimizationRequest;
+import com.xian.travel.service.AIService;
 import com.xian.travel.service.PostGenerationService;
-import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/ai")
-public class AiController {
+public class AIController {
 
-    private final AiAssistantService aiAssistantService;
-    private final ItineraryService itineraryService;
+    private final AIService aiService;
     private final PostGenerationService postGenerationService;
 
-    public AiController(AiAssistantService aiAssistantService, ItineraryService itineraryService, PostGenerationService postGenerationService) {
-        this.aiAssistantService = aiAssistantService;
-        this.itineraryService = itineraryService;
+    public AIController(AIService aiService, PostGenerationService postGenerationService) {
+        this.aiService = aiService;
         this.postGenerationService = postGenerationService;
     }
 
-    /** 通用对话占位：后续可拆分为行程规划、美食识别文案等独立接口 */
+    // 生成旅游贴文
+    @PostMapping("/generate-post")
+    public ApiResponse<String> generatePost(@RequestParam String topic, @RequestParam String style, @RequestParam String length) {
+        try {
+            String post = aiService.generatePost(topic, style, length);
+            return ApiResponse.ok(post);
+        } catch (Exception e) {
+            return ApiResponse.fail(500, "生成贴文失败: " + e.getMessage());
+        }
+    }
+
+    // 优化现有贴文
+    @PostMapping("/optimize-post")
+    public ApiResponse<String> optimizePost(@RequestBody PostOptimizationRequest request) {
+        try {
+            String optimizedPost = aiService.optimizePost(request.content(), request.style());
+            return ApiResponse.ok(optimizedPost);
+        } catch (Exception e) {
+            return ApiResponse.fail(500, "优化贴文失败: " + e.getMessage());
+        }
+    }
+
+    // 智能问答
     @PostMapping("/chat")
-    public ApiResponse<Map<String, String>> chat(@Valid @RequestBody AiChatRequest request) {
-        String reply = aiAssistantService.chat(request.message());
-        return ApiResponse.ok(Map.of("reply", reply));
+    public ApiResponse<java.util.Map<String, String>> chat(@RequestBody java.util.Map<String, String> request) {
+        try {
+            String message = request.get("message");
+            if (message == null || message.isEmpty()) {
+                return ApiResponse.fail(400, "消息不能为空");
+            }
+            String response = aiService.chat(message);
+            java.util.Map<String, String> result = new java.util.HashMap<>();
+            result.put("reply", response);
+            return ApiResponse.ok(result);
+        } catch (Exception e) {
+            return ApiResponse.fail(500, "问答失败: " + e.getMessage());
+        }
     }
 
-    /** AI行程规划 */
-    @PostMapping("/itinerary")
-    public ApiResponse<ItineraryResponse> generateItinerary(@Valid @RequestBody ItineraryRequest request) {
-        ItineraryResponse itinerary = itineraryService.generateItinerary(request);
-        return ApiResponse.ok(itinerary);
-    }
-
-    /** AI贴文生成 */
+    // 生成社交媒体贴文
     @PostMapping("/post")
-    public ApiResponse<PostGenerationResponse> generatePost(@Valid @RequestBody PostGenerationRequest request) {
-        PostGenerationResponse post = postGenerationService.generatePost(request);
-        return ApiResponse.ok(post);
+    public ApiResponse<PostGenerationResponse> generateSocialPost(@RequestBody PostGenerationRequest request) {
+        try {
+            PostGenerationResponse response = postGenerationService.generatePost(request);
+            return ApiResponse.ok(response);
+        } catch (Exception e) {
+            return ApiResponse.fail(500, "生成贴文失败: " + e.getMessage());
+        }
     }
 }
-
-
