@@ -36,6 +36,84 @@ public class Attraction {
     @TableField("updated_at")
     private LocalDateTime updatedAt;
 
+    @TableField("gaode_id")
+    private String gaodeId;
+
+    private String address;
+
+    private Double longitude;
+
+    private Double latitude;
+
+    @TableField("open_time")
+    private String openTime;
+
+    private Double rating;
+
+    private String phone;
+
+    // ========== 新增：图片URL字段 ==========
+    @TableField("image_url")
+    private String imageUrl;
+    // ====================================
+
+    // Getters and Setters
+    public String getGaodeId() {
+        return gaodeId;
+    }
+
+    public void setGaodeId(String gaodeId) {
+        this.gaodeId = gaodeId;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public String getOpenTime() {
+        return openTime;
+    }
+
+    public void setOpenTime(String openTime) {
+        this.openTime = openTime;
+    }
+
+    public Double getRating() {
+        return rating;
+    }
+
+    public void setRating(Double rating) {
+        this.rating = rating;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
     public Long getId() {
         return id;
     }
@@ -107,4 +185,14 @@ public class Attraction {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    // ========== 新增：imageUrl 的 getter/setter ==========
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+    // ===================================================
 }
