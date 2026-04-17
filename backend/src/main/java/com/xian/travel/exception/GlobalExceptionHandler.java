@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -28,6 +29,14 @@ public class GlobalExceptionHandler {
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
                 .orElse("参数校验失败");
         return ApiResponse.fail(400, msg);
+    }
+
+    // 新增：处理资源未找到异常（包括 favicon.ico 和根路径）
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ApiResponse<Void> handleNotFound(NoResourceFoundException e) {
+        log.debug("Resource not found: {}", e.getResourcePath());
+        return ApiResponse.fail(404, "请求的资源不存在");
     }
 
     @ExceptionHandler(Exception.class)
