@@ -55,7 +55,9 @@ weather:
 # 高德地图API配置
 gaode:
   api:
-    key: 513d85916ddb98ad05dd84735d288bfe # 请替换为您的高德开放平台API Key
+    key: 18d6764f04e5c263c72dafdfbf93a326 # 请替换为您的高德开放平台API Key
+    base-url: https://restapi.amap.com/v3
+    timeout: 5000
     nearby-url: https://restapi.amap.com/v3/place/around
 
 baidu:

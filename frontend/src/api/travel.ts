@@ -132,8 +132,18 @@ export type ItineraryDay = {
   activities: ItineraryActivity[];
 };
 
+<<<<<<< HEAD
 export async function aiChat(message: string) {
   const { data } = await http.post<ApiEnvelope<{ reply: string }>>("/api/ai/chat", { message });
+=======
+export async function fetchAttractions() {
+  const { data } = await http.get<ApiEnvelope<Attraction[]>>("/api/attractions");
+  return data;
+}
+
+export async function aiChat(message: string, history: Array<{ role: string; content: string }> = []) {
+  const { data } = await http.post<ApiEnvelope<{ reply: string }>>("/api/ai/chat", { message, history });
+>>>>>>> 88d7b7591903fd6ed0ffae69f3c98be6ec5a84f4
   return data;
 }
 
@@ -269,7 +279,16 @@ export async function getMuseumById(id: number) {
 }
 
 export async function getMuseumSchedules(museumId: number) {
-  const { data } = await http.get<ApiEnvelope<MuseumSchedule[]>>(`/api/museums/${museumId}/schedules`);
+  const { data } = await http.get<ApiEnvelope<MuseumSchedule[]>>(`/api/museums/schedules`, {
+    params: { museumId }
+  });
+  return data;
+}
+
+export async function searchMuseums(keyword: string) {
+  const { data } = await http.get<ApiEnvelope<Museum[]>>(`/api/museums/query`, {
+    params: { keyword }
+  });
   return data;
 }
 

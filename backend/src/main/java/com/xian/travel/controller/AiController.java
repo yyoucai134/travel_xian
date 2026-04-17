@@ -31,26 +31,21 @@ public class AiController {
         this.postGenerationService = postGenerationService;
     }
 
-    /** 通用对话占位：后续可拆分为行程规划、美食识别文案等独立接口 */
     @PostMapping("/chat")
     public ApiResponse<Map<String, String>> chat(@Valid @RequestBody AiChatRequest request) {
-        String reply = aiAssistantService.chat(request.message());
+        String reply = aiAssistantService.chat(request.message(), request.history());
         return ApiResponse.ok(Map.of("reply", reply));
     }
 
-    /** AI行程规划 */
     @PostMapping("/itinerary")
     public ApiResponse<ItineraryResponse> generateItinerary(@Valid @RequestBody ItineraryRequest request) {
         ItineraryResponse itinerary = itineraryService.generateItinerary(request);
         return ApiResponse.ok(itinerary);
     }
 
-    /** AI贴文生成 */
     @PostMapping("/post")
     public ApiResponse<PostGenerationResponse> generatePost(@Valid @RequestBody PostGenerationRequest request) {
         PostGenerationResponse post = postGenerationService.generatePost(request);
         return ApiResponse.ok(post);
     }
 }
-
-
