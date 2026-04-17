@@ -36,16 +36,15 @@ const navItems = [
   {
     name: "用户反馈",
     children: [
-      { path: "/feedback", name: "客服热线" },
-      { path: "/feedback", name: "个人建议" },
-      { path: "/feedback", name: "我要吐槽" }
+      { path: "/hotline", name: "客服热线" },
+      { path: "/feedback", name: "反馈表单" }
     ]
   },
   {
     name: "游客社区",
     children: [
       { path: "/community", name: "社区互动" },
-      { path: "/ai-demo", name: "AI智能生成贴文" }
+      { path: "/ai-demo", name: "AI智能对话" }
     ]
   },
   {
@@ -96,7 +95,10 @@ onUnmounted(() => {
     <header class="header" :class="{ 'scrolled': isScrolled }">
       <div class="header-container">
         <h1 class="logo">
-          <RouterLink to="/">西安文旅</RouterLink>
+          <RouterLink to="/">
+            <span class="logo-icon">🎎</span>
+            西安文旅
+          </RouterLink>
         </h1>
 
         <!-- 桌面导航 -->
@@ -193,7 +195,7 @@ onUnmounted(() => {
     <div class="breadcrumb">
       <div class="breadcrumb-container">
         <RouterLink to="/" class="breadcrumb-item">首页</RouterLink>
-        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-separator">❯</span>
         <span class="breadcrumb-item current">{{ route.name || '当前页面' }}</span>
       </div>
     </div>
@@ -233,36 +235,44 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* 样式保持不变，省略（与之前相同） */
+/* 全局样式重置 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 古风样式 */
 .layout {
   min-height: 100vh;
   background: linear-gradient(135deg, #f7f3ed 0%, #f9f5ee 100%);
   color: #2c2416;
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "Microsoft YaHei", "SimSun", "STSong", serif;
   display: flex;
   flex-direction: column;
-  /* 背景纹理 - 几何化城墙轮廓 */
+  /* 古典纹理 - 宣纸效果 */
   background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.8) 1px, transparent 1px);
+    linear-gradient(rgba(168, 28, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 28, 0, 0.03) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: center center;
 }
 
 .header {
   background: linear-gradient(135deg, #a81c00 0%, #c44536 50%, #a81c00 100%); /* 朱砂红 */
-  color: #faf6ef;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   position: sticky;
   top: 0;
   z-index: 100;
   transition: all 0.3s ease;
-  /* 窗棂纹理 */
+  /* 古典窗棂纹理 */
   background-image: 
     linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: center center;
+  border-bottom: 3px solid #c9a227;
 }
 
 .header-container {
@@ -276,22 +286,29 @@ onUnmounted(() => {
 
 .logo {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.8rem;
   font-weight: bold;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.2em;
+  font-family: "STZhongsong", "SimSun", serif;
 }
 
 .logo a {
-  color: #faf6ef;
+  color: #fff;
   text-decoration: none;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   transition: transform 0.3s ease;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  font-weight: bold;
 }
 
 .logo a:hover {
   transform: scale(1.05);
+}
+
+.logo-icon {
+  font-size: 1.5rem;
 }
 
 .desktop-nav {
@@ -300,7 +317,7 @@ onUnmounted(() => {
 }
 
 .nav-link {
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   text-decoration: none;
   padding: 0.5rem 1rem;
   border-radius: 20px;
@@ -308,18 +325,22 @@ onUnmounted(() => {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .nav-link:hover {
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .nav-link.active {
   background: rgba(201, 162, 39, 0.8);
   color: #3d2914;
   font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .nav-dropdown {
@@ -329,7 +350,7 @@ onUnmounted(() => {
 .nav-dropdown-toggle {
   background: none;
   border: none;
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   padding: 0.5rem 1rem;
   border-radius: 20px;
   font-size: 0.95rem;
@@ -338,12 +359,15 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .nav-dropdown-toggle:hover {
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .dropdown-arrow {
@@ -352,7 +376,7 @@ onUnmounted(() => {
   height: 0;
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
-  border-top: 5px solid #f5e6c8;
+  border-top: 5px solid #f8f4e8; /* 更温暖的白色，提高对比度 */
   transition: transform 0.3s ease;
 }
 
@@ -374,6 +398,7 @@ onUnmounted(() => {
   transform: translateY(-10px);
   transition: all 0.3s ease;
   z-index: 100;
+  border: 1px solid #c9a227;
 }
 
 .nav-dropdown-menu.open {
@@ -384,16 +409,19 @@ onUnmounted(() => {
 
 .nav-dropdown-item {
   display: block;
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   text-decoration: none;
   padding: 0.5rem 1.5rem;
   transition: all 0.3s ease;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .nav-dropdown-item:hover {
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   padding-left: 2rem;
+  background-image: linear-gradient(90deg, rgba(201, 162, 39, 0.2) 0%, transparent 100%);
 }
 
 .nav-dropdown-item.active {
@@ -414,7 +442,7 @@ onUnmounted(() => {
   display: block;
   width: 24px;
   height: 2px;
-  background: #faf6ef;
+  background: #f8f4e8; /* 更温暖的白色，提高对比度 */
   position: relative;
 }
 
@@ -424,7 +452,7 @@ onUnmounted(() => {
   position: absolute;
   width: 24px;
   height: 2px;
-  background: #faf6ef;
+  background: #f8f4e8; /* 更温暖的白色，提高对比度 */
 }
 
 .menu-icon::before {
@@ -446,6 +474,7 @@ onUnmounted(() => {
   transition: right 0.3s ease;
   z-index: 100;
   padding: 80px 20px 20px;
+  border-left: 3px solid #c9a227;
 }
 
 .mobile-nav.open {
@@ -454,23 +483,31 @@ onUnmounted(() => {
 
 .mobile-nav-link {
   display: block;
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   text-decoration: none;
   padding: 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .mobile-nav-dropdown-toggle {
   background: none;
   border: none;
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   padding: 1rem;
   width: 100%;
   text-align: left;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
+}
+
+.mobile-nav-dropdown-toggle .dropdown-arrow {
+  border-top-color: #f8f4e8; /* 更温暖的白色，提高对比度 */
 }
 
 .mobile-nav-dropdown-menu {
@@ -484,16 +521,19 @@ onUnmounted(() => {
 
 .mobile-nav-dropdown-item {
   display: block;
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   text-decoration: none;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .breadcrumb {
   background: #fff;
   border-bottom: 1px solid #e5ddd0;
   padding: 0.5rem 0;
+  background-image: linear-gradient(90deg, rgba(168, 28, 0, 0.05) 0%, transparent 100%);
 }
 
 .breadcrumb-container {
@@ -504,24 +544,27 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
+  font-family: "Microsoft YaHei", "SimSun", serif;
 }
 
 .breadcrumb-item {
-  color: #6b6358;
+  color: #8b4513; /* 更深的棕色，提高对比度 */
   text-decoration: none;
+  transition: color 0.3s ease;
 }
 
 .breadcrumb-item:hover {
-  color: #8b4513;
+  color: #a81c00;
 }
 
 .breadcrumb-item.current {
-  color: #8b4513;
+  color: #a81c00;
   font-weight: 500;
 }
 
 .breadcrumb-separator {
   color: #c9a227;
+  font-weight: bold;
 }
 
 .main {
@@ -534,15 +577,16 @@ onUnmounted(() => {
 
 .footer {
   background: linear-gradient(135deg, #3d2914 0%, #6b4423 100%);
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   padding: 2rem 0 1rem;
   margin-top: 2rem;
-  /* 窗棂纹理 */
+  /* 古典纹理 */
   background-image: 
     linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: center center;
+  border-top: 3px solid #c9a227;
 }
 
 .footer-container {
@@ -558,6 +602,11 @@ onUnmounted(() => {
   color: #c9a227;
   margin-bottom: 1rem;
   font-size: 1.1rem;
+  font-family: "STZhongsong", "SimSun", serif;
+  border-bottom: 2px solid rgba(201, 162, 39, 0.3);
+  padding-bottom: 0.5rem;
+  display: inline-block;
+  font-weight: bold;
 }
 
 .footer-section ul {
@@ -570,20 +619,34 @@ onUnmounted(() => {
 }
 
 .footer-section ul li a {
-  color: #f5e6c8;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
   text-decoration: none;
+  transition: color 0.3s ease;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 500;
 }
 
 .footer-section ul li a:hover {
   color: #c9a227;
+  padding-left: 0.5rem;
+}
+
+.footer-section p {
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  font-weight: 400;
+  line-height: 1.5;
 }
 
 .footer-bottom {
   text-align: center;
   margin-top: 2rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(201, 162, 39, 0.3);
   font-size: 0.9rem;
+  font-family: "Microsoft YaHei", "SimSun", serif;
+  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  font-weight: 400;
 }
 
 @keyframes fadeIn {
@@ -613,11 +676,19 @@ onUnmounted(() => {
   .main {
     padding: 1rem;
   }
+
+  .logo {
+    font-size: 1.5rem;
+  }
 }
 
 @media (max-width: 480px) {
   .logo {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
+  }
+  
+  .logo-icon {
+    font-size: 1.2rem;
   }
 }
 </style>

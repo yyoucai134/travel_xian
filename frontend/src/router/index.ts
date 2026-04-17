@@ -10,9 +10,12 @@ import SmartItineraryView from "../views/SmartItineraryView.vue";
 import WeatherView from "../views/WeatherView.vue";
 import FacilityView from "../views/FacilityView.vue";
 import FeedbackView from "../views/FeedbackView.vue";
+import HotlineView from "../views/HotlineView.vue";
 import CommunityView from "../views/CommunityView.vue";
 import MuseumReservationView from "../views/MuseumReservationView.vue";
 import MuseumDetailView from "../views/MuseumDetailView.vue";
+import LoginView from "../views/LoginView.vue";
+import RegisterView from "../views/RegisterView.vue";
 
 export default createRouter({
   history: createWebHistory(),
@@ -28,8 +31,11 @@ export default createRouter({
     { path: "/weather", name: "weather", component: WeatherView },
     { path: "/nearby-facilities", name: "nearby-facilities", component: FacilityView },
     { path: "/feedback", name: "feedback", component: FeedbackView },
+    { path: "/hotline", name: "hotline", component: HotlineView },
     { path: "/community", name: "community", component: CommunityView },
     { path: "/museum-reservation", name: "museum-reservation", component: MuseumReservationView },
     { path: "/museum-reservation/:id", name: "museum-detail", component: MuseumDetailView },
+    { path: "/login", name: "login", component: LoginView },
+    { path: "/register", name: "register", component: RegisterView },
   ],
 });

@@ -132,8 +132,28 @@ export type ItineraryDay = {
   activities: ItineraryActivity[];
 };
 
+export type Feedback = {
+  id: number;
+  type: string;
+  name: string;
+  contact: string;
+  content: string;
+  createdAt: string;
+};
+
+export type CommunityPost = {
+  id: number;
+  title: string;
+  content: string;
+  author: string;
+  createdAt: string;
+  likes: number;
+  comments: number;
+  image: string;
+};
+
 export async function fetchAttractions() {
-  const { data } = await http.get<ApiEnvelope<Attraction[]>>("/api/attractions");
+  const { data } = await http.get<ApiEnvelope<Attraction[]>>('/api/attractions');
   return data;
 }
 
@@ -152,10 +172,11 @@ export async function generateItinerary(data: {
   return itinerary;
 }
 
-export async function generatePost(data: {
+export async function generateSocialPost(data: {
   topic: string;
   platform: string;
   style: string;
+  length: string;
   includeImage: boolean;
 }) {
   const { data: post } = await http.post<ApiEnvelope<{ title: string; content: string; imageUrl: string }>>("/api/ai/post", data);
@@ -176,23 +197,133 @@ export async function getFullWeather(cityCode: string) {
   return data;
 }
 
-export type Performance = {
-  id: number;
+export async function submitFeedback(data: {
+  type: string;
+  name: string;
+  contact: string;
+  content: string;
+}) {
+  const { data: feedback } = await http.post<ApiEnvelope<Feedback>>("/api/feedback", data);
+  return feedback;
+}
+
+export async function getFeedbackHistory() {
+  const { data } = await http.get<ApiEnvelope<Feedback[]>>("/api/feedback");
+  return data.data;
+}
+
+export async function deleteFeedback(id: number) {
+  console.log('调用删除API，ID:', id);
+  try {
+    const response = await http.delete(`/api/feedback/${id}`);
+    console.log('删除API响应:', response);
+    return response;
+  } catch (error) {
+    console.error('删除API调用失败:', error);
+    throw error;
+  }
+}
+
+export async function getCommunityPosts() {
+  const response = await http.get<ApiEnvelope<CommunityPost[]>> ("/api/community/posts");
+  return response;
+}
+
+export async function createCommunityPost(data: {
   title: string;
-  category: string;
-  startTime: string;
-  endTime: string | null;
-  venue: string;
-  venueAddress: string | null;
-  priceRange: string | null;
-  remainingTickets: number;
-  ticketUrl: string | null;
-  description: string | null;
-  imageUrl: string | null;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-};
+  content: string;
+  author: string;
+  image: string;
+}) {
+  const username = localStorage.getItem('username') || 'anonymous';
+  const response = await http.post<ApiEnvelope<CommunityPost>> ("/api/community/posts", data, {
+    params: { username }
+  });
+  return response;
+}
+
+export async function likeCommunityPost(postId: number, username: string) {
+  const response = await http.post<ApiEnvelope<void>>(`/api/community/posts/${postId}/like`, {}, {
+    params: { username }
+  });
+  return response;
+}
+
+export async function unlikeCommunityPost(postId: number, username: string) {
+  const response = await http.delete<ApiEnvelope<void>>(`/api/community/posts/${postId}/like`, {
+    params: { username }
+  });
+  return response;
+}
+
+export async function isLiked(postId: number, username: string) {
+  const response = await http.get<ApiEnvelope<boolean>>(`/api/community/posts/${postId}/like`, {
+    params: { username }
+  });
+  return response;
+}
+
+// 评论相关API
+export async function addComment(postId: number, author: string, content: string) {
+  const response = await http.post<ApiEnvelope<any>>(`/api/community/posts/${postId}/comments`, { author, content });
+  return response;
+}
+
+export async function getComments(postId: number) {
+  const response = await http.get<ApiEnvelope<any[]>>(`/api/community/posts/${postId}/comments`);
+  return response;
+}
+
+// 收藏相关API
+export async function collectPost(postId: number, username: string) {
+  const response = await http.post<ApiEnvelope<void>>(`/api/community/posts/${postId}/collect`, {}, {
+    params: { username }
+  });
+  return response;
+}
+
+export async function uncollectPost(postId: number, username: string) {
+  const response = await http.delete<ApiEnvelope<void>>(`/api/community/posts/${postId}/collect`, {
+    params: { username }
+  });
+  return response;
+}
+
+export async function isCollected(postId: number, username: string) {
+  const response = await http.get<ApiEnvelope<boolean>>(`/api/community/posts/${postId}/collect`, {
+    params: { username }
+  });
+  return response;
+}
+
+export async function getCollectedPosts(username: string) {
+  const response = await http.get<ApiEnvelope<any[]>>(`/api/community/collections`, {
+    params: { username }
+  });
+  return response;
+}
+
+// 认证相关API
+export async function login(username: string, password: string) {
+  const { data } = await http.post<ApiEnvelope<any>>('/api/auth/login', { username, password });
+  return data;
+}
+
+export async function register(username: string, password: string, email: string) {
+  const { data } = await http.post<ApiEnvelope<any>>('/api/auth/register', { username, password, email });
+  return data;
+}
+
+export async function logout() {
+  const token = localStorage.getItem('token');
+  const { data } = await http.post<ApiEnvelope<void>>('/api/auth/logout', {}, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+  return data;
+}
+
 
 export async function getPerformances(params?: {
   category?: string;

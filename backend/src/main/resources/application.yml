@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8081
 
 spring:
   application:
@@ -22,11 +22,12 @@ spring:
   # OpenAI 兼容客户端：默认定向阿里云百炼 DashScope「兼容 OpenAI」模式（可改 base-url / model 接其它兼容网关）
   ai:
     openai:
-      api-key: sk-b2adb2248d084a13832636367b28fd6b
+      api-key: sk-a4021e817ae046aeb6b75475f2638c5e
       base-url: https://dashscope.aliyuncs.com/compatible-mode
       chat:
         options:
           model: qwen-plus
+          temperature: 0.8
 
 # MyBatis-Plus：表结构请用 docs/schema-mysql.sql 或自建迁移维护，勿依赖自动建表
 mybatis-plus:
@@ -41,7 +42,7 @@ mybatis-plus:
 # 前端跨域：多个源用英文逗号分隔，不要加空格（或自行改 WebConfig 支持 trim）
 app:
   cors:
-    allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174
   cache:
     attraction-rank-ttl-seconds: 600
     traffic-ttl-seconds: 1800
