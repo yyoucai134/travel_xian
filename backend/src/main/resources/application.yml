@@ -8,7 +8,7 @@ spring:
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/travel_xian?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=true
     username: root
-    password: 1234
+    password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   data:
@@ -60,10 +60,7 @@ gaode:
     timeout: 5000
     nearby-url: https://restapi.amap.com/v3/place/around
 
-baidu:
-  map:
-    ak: mgq9uwGjYXKHa1rCHPPRiBaG6psCTj36  # 服务端类型
-    traffic-url: https://api.map.baidu.com/traffic/v1/around
+
 
 logging:
   level:

@@ -3,29 +3,23 @@ package com.xian.travel.service;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xian.travel.domain.Attraction;
 import com.xian.travel.dto.AttractionResponse;
-import com.xian.travel.dto.TrafficConditionResponse;
 import com.xian.travel.exception.BusinessException;
 import com.xian.travel.mapper.AttractionMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class AttractionService {
 
     private final AttractionMapper attractionMapper;
     private final AmapService amapService;
-    private final BaiduTrafficService baiduTrafficService;
 
     public AttractionService(AttractionMapper attractionMapper,
-                             AmapService amapService,
-                             BaiduTrafficService baiduTrafficService) {
+                             AmapService amapService) {
         this.attractionMapper = attractionMapper;
         this.amapService = amapService;
-        this.baiduTrafficService = baiduTrafficService;
     }
 
     @Transactional(readOnly = true)
