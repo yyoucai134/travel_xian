@@ -10,8 +10,10 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -19,6 +21,8 @@ public class ItineraryService {
 
     private static final Logger log = LoggerFactory.getLogger(ItineraryService.class);
     private final ObjectProvider<ChatClient> chatClient;
+    @Resource
+    private WeatherService weatherService;
 
     public ItineraryService(ObjectProvider<ChatClient> chatClient) {
         this.chatClient = chatClient;
@@ -32,7 +36,10 @@ public class ItineraryService {
         }
 
         try {
-            String prompt = buildItineraryPrompt(request);
+            // 获取天气信息
+            String weatherInfo = getWeatherInfo(request.startDate());
+            
+            String prompt = buildItineraryPrompt(request, weatherInfo);
             String response = client.prompt()
                     .user(prompt)
                     .call()
@@ -45,28 +52,142 @@ public class ItineraryService {
         }
     }
 
-    private String buildItineraryPrompt(ItineraryRequest request) {
-        return "请为我生成一个西安" + request.days() + "天的旅行行程，\n" +
-                "兴趣爱好：" + String.join("、", request.interests()) + "\n" +
-                "预算类型：" + request.budget() + "\n" +
-                "开始日期：" + request.startDate() + "\n" +
-                "要求：\n" +
-                "1. 每天的行程要合理安排时间，从早上到晚上\n" +
-                "2. 包含西安的主要景点和特色美食\n" +
-                "3. 行程要符合预算类型\n" +
-                "4. 格式要求：按天分隔，每天包含时间、活动、描述\n" +
-                "5. 不要有多余的解释，直接输出行程内容\n" +
-                "示例格式：\n" +
-                "第1天\n" +
-                "09:00-11:30 兵马俑博物馆 参观世界第八大奇迹\n" +
-                "12:30-13:30 兵马俑附近午餐 品尝当地特色美食\n" +
-                "14:30-17:00 华清宫 游览唐代皇家园林\n" +
-                "18:00-19:30 回民街 品尝西安特色小吃\n" +
-                "第2天\n" +
-                "09:00-11:00 陕西历史博物馆 了解陕西历史文化\n" +
-                "11:30-12:30 大雁塔北广场 游览亚洲最大的音乐喷泉\n" +
-                "12:30-13:30 大雁塔附近午餐 品尝当地特色美食\n" +
-                "14:30-17:00 明城墙 骑行游览明代城墙\n";
+    public ItineraryResponse modifyItinerary(ItineraryRequest request) {
+        ChatClient client = chatClient.getIfAvailable();
+        if (client == null) {
+            // 返回默认修改后的行程
+            return generateDefaultItinerary(request);
+        }
+
+        try {
+            // 获取天气信息
+            String weatherInfo = getWeatherInfo(request.startDate());
+            
+            String prompt = buildModifyItineraryPrompt(request, weatherInfo);
+            String response = client.prompt()
+                    .user(prompt)
+                    .call()
+                    .content();
+
+            return parseItineraryResponse(response, request.days());
+        } catch (Exception e) {
+            log.warn("AI itinerary modification failed: {}", e.getMessage());
+            return generateDefaultItinerary(request);
+        }
+    }
+
+    public String optimizePost(String content) {
+        ChatClient client = chatClient.getIfAvailable();
+        if (client == null) {
+            return content; // 如果没有AI客户端，返回原始内容
+        }
+
+        try {
+            String prompt = buildOptimizePostPrompt(content);
+            String response = client.prompt()
+                    .user(prompt)
+                    .call()
+                    .content();
+
+            return response;
+        } catch (Exception e) {
+            log.warn("AI post optimization failed: {}", e.getMessage());
+            return content;
+        }
+    }
+
+    private String getWeatherInfo(String startDate) {
+        try {
+            Map<String, Object> weatherData = weatherService.getFullWeather("610100"); // 西安城市编码
+            return "天气信息：" + weatherData.toString();
+        } catch (Exception e) {
+            log.warn("Failed to get weather info: {}", e.getMessage());
+            return "天气信息获取失败，使用默认天气";
+        }
+    }
+
+    private String buildItineraryPrompt(ItineraryRequest request, String weatherInfo) {
+        StringBuilder prompt = new StringBuilder();
+        prompt.append("请为我生成一个西安").append(request.days()).append("天的旅行行程，\n");
+        prompt.append("出行人数：").append(request.people()).append("人\n");
+        prompt.append("预算类型：").append(request.budget()).append("\n");
+        prompt.append("兴趣爱好：").append(String.join("、", request.interests())).append("\n");
+        prompt.append("开始日期：").append(request.startDate()).append("\n");
+        
+        if (request.preferences() != null && !request.preferences().isEmpty()) {
+            prompt.append("出行偏好：").append(String.join("、", request.preferences())).append("\n");
+        }
+        
+        if (request.specialNeeds() != null && !request.specialNeeds().isEmpty()) {
+            prompt.append("特殊需求：").append(String.join("、", request.specialNeeds())).append("\n");
+        }
+        
+        prompt.append(weatherInfo).append("\n");
+        
+        prompt.append("要求：\n");
+        prompt.append("1. 每天的行程要合理安排时间，从早上到晚上\n");
+        prompt.append("2. 包含西安的主要景点和特色美食\n");
+        prompt.append("3. 行程要符合预算类型\n");
+        prompt.append("4. 根据天气情况合理安排室内外活动\n");
+        prompt.append("5. 考虑特殊需求，如推轮椅、带宠物等\n");
+        prompt.append("6. 格式要求：按天分隔，每天包含时间、活动、描述\n");
+        prompt.append("7. 不要有多余的解释，直接输出行程内容\n");
+        prompt.append("示例格式：\n");
+        prompt.append("第1天\n");
+        prompt.append("09:00-11:30 兵马俑博物馆 参观世界第八大奇迹\n");
+        prompt.append("12:30-13:30 兵马俑附近午餐 品尝当地特色美食\n");
+        prompt.append("14:30-17:00 华清宫 游览唐代皇家园林\n");
+        prompt.append("18:00-19:30 回民街 品尝西安特色小吃\n");
+        prompt.append("第2天\n");
+        prompt.append("09:00-11:00 陕西历史博物馆 了解陕西历史文化\n");
+        prompt.append("11:30-12:30 大雁塔北广场 游览亚洲最大的音乐喷泉\n");
+        prompt.append("12:30-13:30 大雁塔附近午餐 品尝当地特色美食\n");
+        prompt.append("14:30-17:00 明城墙 骑行游览明代城墙\n");
+        
+        return prompt.toString();
+    }
+
+    private String buildModifyItineraryPrompt(ItineraryRequest request, String weatherInfo) {
+        StringBuilder prompt = new StringBuilder();
+        prompt.append("请根据以下信息修改旅行行程：\n");
+        prompt.append("出行天数：").append(request.days()).append("天\n");
+        prompt.append("出行人数：").append(request.people()).append("人\n");
+        prompt.append("预算类型：").append(request.budget()).append("\n");
+        prompt.append("兴趣爱好：").append(String.join("、", request.interests())).append("\n");
+        prompt.append("开始日期：").append(request.startDate()).append("\n");
+        
+        if (request.preferences() != null && !request.preferences().isEmpty()) {
+            prompt.append("出行偏好：").append(String.join("、", request.preferences())).append("\n");
+        }
+        
+        if (request.specialNeeds() != null && !request.specialNeeds().isEmpty()) {
+            prompt.append("特殊需求：").append(String.join("、", request.specialNeeds())).append("\n");
+        }
+        
+        prompt.append(weatherInfo).append("\n");
+        
+        if (request.existingItinerary() != null && !request.existingItinerary().isEmpty()) {
+            prompt.append("现有行程：\n");
+            for (ItineraryRequest.DayItinerary day : request.existingItinerary()) {
+                prompt.append("第").append(day.day()).append("天\n");
+                for (ItineraryRequest.Activity activity : day.activities()) {
+                    prompt.append(activity.time()).append(" ").append(activity.activity()).append(" ").append(activity.description()).append("\n");
+                }
+            }
+        }
+        
+        prompt.append("要求：\n");
+        prompt.append("1. 根据用户需求修改行程，保持行程的合理性\n");
+        prompt.append("2. 考虑天气情况，合理安排室内外活动\n");
+        prompt.append("3. 考虑特殊需求，如推轮椅、带宠物等\n");
+        prompt.append("4. 格式要求：按天分隔，每天包含时间、活动、描述\n");
+        prompt.append("5. 不要有多余的解释，直接输出修改后的行程内容\n");
+        
+        return prompt.toString();
+    }
+
+    private String buildOptimizePostPrompt(String content) {
+        return "请优化以下旅行贴文，使其更加生动、吸引人，同时保持原意：\n" + content;
     }
 
     private ItineraryResponse parseItineraryResponse(String response, int days) {
@@ -99,7 +220,7 @@ public class ItineraryService {
 
         // 如果解析失败，返回默认行程
         if (dayItineraries.isEmpty()) {
-            return generateDefaultItinerary(new ItineraryRequest(days, List.of("历史文化", "美食"), "medium", "2026-04-12"));
+            return generateDefaultItinerary(new ItineraryRequest(days, 1, "medium", List.of("历史文化", "美食"), "2026-04-12", null, null, null));
         }
 
         return new ItineraryResponse(dayItineraries);

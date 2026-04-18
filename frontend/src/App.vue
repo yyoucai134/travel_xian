@@ -11,6 +11,14 @@ const isScrolled = ref(false);
 const navItems = [
   { path: "/", name: "首页" },
   {
+    name: "用户中心",
+    children: [
+      { path: "/profile", name: "个人主页" },
+      { path: "/login", name: "登录" },
+      { path: "/register", name: "注册" }
+    ]
+  },
+  {
     name: "景区信息",
     children: [
       { path: "/attractions", name: "景点大全" },
@@ -47,15 +55,7 @@ const navItems = [
       { path: "/ai-demo", name: "AI智能对话" }
     ]
   },
-  {
-    name: "个人中心",
-    children: [
-      { path: "/attractions", name: "门票订单" },
-      { path: "/attractions", name: "我的线路" },
-      { path: "/attractions", name: "我的帖子" },
-      { path: "/attractions", name: "我的收藏" }
-    ]
-  }
+
 ];
 
 // 切换菜单

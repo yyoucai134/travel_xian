@@ -13,6 +13,7 @@ import com.xian.travel.repository.CommunityPostRepository;
 import com.xian.travel.repository.LikeRepository;
 import org.springframework.stereotype.Service;
 
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,6 +24,8 @@ public class CommunityService {
     private final CommentRepository commentRepository;
     private final CollectionRepository collectionRepository;
     private final LikeRepository likeRepository;
+    @Resource
+    private ItineraryService itineraryService;
 
     public CommunityService(CommunityPostRepository postRepository,
                            CommentRepository commentRepository,
@@ -215,5 +218,9 @@ public class CommunityService {
                 .map(collection -> getPostById(collection.getPostId()))
                 .filter(post -> post != null)
                 .toList();
+    }
+
+    public String optimizePostContent(String content) {
+        return itineraryService.optimizePost(content);
     }
 }

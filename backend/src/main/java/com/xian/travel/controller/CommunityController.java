@@ -9,6 +9,7 @@ import com.xian.travel.service.CommunityService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/community")
@@ -108,9 +109,23 @@ public class CommunityController {
         return ApiResponse.ok(isCollected);
     }
 
-    @GetMapping("/collections")
+    @GetMapping("/posts/collected")
     public ApiResponse<List<CommunityPost>> getCollectedPosts(@RequestParam String username) {
         List<CommunityPost> posts = communityService.getCollectedPosts(username);
         return ApiResponse.ok(posts);
+    }
+
+    @PostMapping("/posts/optimize")
+    public ApiResponse<Map<String, String>> optimizePost(@RequestBody Map<String, String> request) {
+        try {
+            String content = request.get("content");
+            if (content == null || content.isEmpty()) {
+                return ApiResponse.fail(400, "内容不能为空");
+            }
+            String optimizedContent = communityService.optimizePostContent(content);
+            return ApiResponse.ok(Map.of("optimizedContent", optimizedContent));
+        } catch (Exception e) {
+            return ApiResponse.fail(500, "优化贴文失败: " + e.getMessage());
+        }
     }
 }

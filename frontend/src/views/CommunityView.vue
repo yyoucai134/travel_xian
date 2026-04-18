@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { generateSocialPost as apiGeneratePost, getCommunityPosts, createCommunityPost, likeCommunityPost, unlikeCommunityPost, isLiked, addComment, getComments, collectPost, uncollectPost, isCollected } from '../api/travel';
+import { generateSocialPost as apiGeneratePost, getCommunityPosts, createCommunityPost, likeCommunityPost, unlikeCommunityPost, isLiked, addComment, getComments, collectPost, uncollectPost, isCollected, optimizeCommunityPost } from '../api/travel';
 
 const router = useRouter();
 const isLoggedIn = ref(!!localStorage.getItem('token'));
@@ -377,10 +377,39 @@ const generatePostWithAI = async () => {
   }
 };
 
-// AI优化贴文功能暂不可用
+// AI优化贴文
 const optimizePostContent = async () => {
-  optimizeError.value = '优化功能暂不可用';
-  isOptimizing.value = false;
+  // 检查登录状态
+  isLoggedIn.value = !!localStorage.getItem('token');
+  if (!isLoggedIn.value) {
+    // 未登录，重定向到登录页面
+    router.push('/login');
+    return;
+  }
+  
+  if (!newPost.value.content.trim()) {
+    optimizeError.value = '请输入要优化的内容';
+    return;
+  }
+  
+  isOptimizing.value = true;
+  optimizeError.value = '';
+  
+  try {
+    const response = await optimizeCommunityPost(newPost.value.content);
+    if (response.data && response.data.data) {
+      newPost.value.content = response.data.data.optimizedContent;
+      // 优化成功后关闭弹窗
+      showAiOptimizeModal.value = false;
+    } else {
+      optimizeError.value = '优化贴文失败，请重试';
+    }
+  } catch (error) {
+    console.error('优化贴文失败:', error);
+    optimizeError.value = '优化贴文失败，请检查网络连接或稍后重试';
+  } finally {
+    isOptimizing.value = false;
+  }
 };
 
 // 处理图片选择

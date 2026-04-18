@@ -164,11 +164,15 @@ export async function aiChat(message: string, history: Array<{ role: string; con
 
 export async function generateItinerary(data: {
   days: number;
-  interests: string[];
+  people: number;
   budget: string;
+  interests: string[];
   startDate: string;
+  preferences?: string[];
+  specialNeeds?: string[];
+  existingItinerary?: any[];
 }) {
-  const { data: itinerary } = await http.post<ApiEnvelope<{ days: ItineraryDay[] }>>("/api/ai/itinerary", data);
+  const { data: itinerary } = await http.post<ApiEnvelope<{ days: ItineraryDay[] }>> ("/api/itinerary/generate", data);
   return itinerary;
 }
 
@@ -238,6 +242,13 @@ export async function createCommunityPost(data: {
   const username = localStorage.getItem('username') || 'anonymous';
   const response = await http.post<ApiEnvelope<CommunityPost>> ("/api/community/posts", data, {
     params: { username }
+  });
+  return response;
+}
+
+export async function optimizeCommunityPost(content: string) {
+  const response = await http.post<ApiEnvelope<{ optimizedContent: string }>> ("/api/community/posts/optimize", {
+    content
   });
   return response;
 }
@@ -321,6 +332,11 @@ export async function logout() {
       Authorization: `Bearer ${token}`
     }
   });
+  return data;
+}
+
+export async function getUserInfo() {
+  const { data } = await http.get<ApiEnvelope<any>>('/api/auth/userinfo');
   return data;
 }
 

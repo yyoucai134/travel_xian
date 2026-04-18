@@ -4,9 +4,12 @@ import { generateItinerary as apiGenerateItinerary, type ItineraryDay } from '..
 
 const formData = ref({
   days: 2,
+  people: 1,
   interests: ['历史文化', '美食'],
   budget: 'medium',
-  startDate: new Date().toISOString().split('T')[0]
+  startDate: new Date().toISOString().split('T')[0],
+  preferences: [],
+  specialNeeds: []
 });
 
 const isGenerating = ref(false);
@@ -22,12 +25,15 @@ const generateItinerary = async () => {
   try {
     const response = await apiGenerateItinerary({
       days: formData.value.days,
+      people: formData.value.people,
       interests: formData.value.interests,
       budget: formData.value.budget,
-      startDate: formData.value.startDate
+      startDate: formData.value.startDate,
+      preferences: formData.value.preferences,
+      specialNeeds: formData.value.specialNeeds
     });
     
-    if (response.data && response.data.days) {
+    if (response && response.data && response.data.days) {
       generatedItinerary.value = { days: response.data.days };
     } else {
       errorMessage.value = '生成行程失败，请重试';

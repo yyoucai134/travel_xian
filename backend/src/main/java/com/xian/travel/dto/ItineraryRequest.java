@@ -7,8 +7,24 @@ import java.util.List;
 
 public record ItineraryRequest(
         @Min(1) int days,
-        @NotEmpty List<String> interests,
+        @Min(1) int people,
         @NotNull String budget,
-        @NotNull String startDate
+        @NotEmpty List<String> interests,
+        @NotNull String startDate,
+        List<String> preferences,
+        List<String> specialNeeds,
+        List<DayItinerary> existingItinerary
 ) {
+    public record DayItinerary(
+            int day,
+            List<Activity> activities
+    ) {
+    }
+
+    public record Activity(
+            String time,
+            String activity,
+            String description
+    ) {
+    }
 }
