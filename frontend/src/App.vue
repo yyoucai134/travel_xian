@@ -259,20 +259,14 @@ onUnmounted(() => {
 }
 
 .header {
-  background: linear-gradient(135deg, #a81c00 0%, #c44536 50%, #a81c00 100%); /* 朱砂红 */
-  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: #8B2323;
+  color: #FDF5E6;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   position: sticky;
   top: 0;
   z-index: 100;
   transition: all 0.3s ease;
-  /* 古典窗棂纹理 */
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 20px 20px;
-  background-position: center center;
-  border-bottom: 3px solid #c9a227;
+  border-bottom: 4px solid #DAA520;
 }
 
 .header-container {
@@ -330,10 +324,10 @@ onUnmounted(() => {
 }
 
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  background: rgba(139, 35, 35, 0.8);
+  color: #FDF5E6;
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
 .nav-link.active {
@@ -364,10 +358,10 @@ onUnmounted(() => {
 }
 
 .nav-dropdown-toggle:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  background: rgba(139, 35, 35, 0.8);
+  color: #FDF5E6;
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
 .dropdown-arrow {
@@ -418,10 +412,9 @@ onUnmounted(() => {
 }
 
 .nav-dropdown-item:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  background: rgba(139, 35, 35, 0.8);
+  color: #FDF5E6;
   padding-left: 2rem;
-  background-image: linear-gradient(90deg, rgba(201, 162, 39, 0.2) 0%, transparent 100%);
 }
 
 .nav-dropdown-item.active {
@@ -576,17 +569,11 @@ onUnmounted(() => {
 }
 
 .footer {
-  background: linear-gradient(135deg, #3d2914 0%, #6b4423 100%);
-  color: #f8f4e8; /* 更温暖的白色，提高对比度 */
+  background: #2F1810;
+  color: #FDF5E6;
   padding: 2rem 0 1rem;
   margin-top: 2rem;
-  /* 古典纹理 */
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 20px 20px;
-  background-position: center center;
-  border-top: 3px solid #c9a227;
+  border-top: 4px solid #DAA520;
 }
 
 .footer-container {

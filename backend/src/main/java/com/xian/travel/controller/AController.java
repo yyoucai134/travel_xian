@@ -6,18 +6,17 @@ import com.xian.travel.dto.PostGenerationRequest;
 import com.xian.travel.dto.PostGenerationResponse;
 import com.xian.travel.service.PostGenerationService;
 import com.xian.travel.service.AiAssistantService;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ai")
-public class AIController {
+public class AController {
 
     private final PostGenerationService postGenerationService;
     private final AiAssistantService aiAssistantService;
 
-    public AIController(PostGenerationService postGenerationService, AiAssistantService aiAssistantService) {
+    public AController(PostGenerationService postGenerationService, AiAssistantService aiAssistantService) {
         this.postGenerationService = postGenerationService;
         this.aiAssistantService = aiAssistantService;
     }
@@ -37,7 +36,7 @@ public class AIController {
         return ApiResponse.ok(Map.of("reply", "测试成功！这是一个简单测试。"));
     }
 
-    @PostMapping(value = "/chat", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping("/chat")
     public ApiResponse<Map<String, String>> chat(@RequestBody AiChatRequest request) {
         try {
             String response = aiAssistantService.chat(request.message(), request.history());

@@ -18,32 +18,29 @@ import java.util.List;
 public class AiAssistantService {
 
     private static final Logger log = LoggerFactory.getLogger(AiAssistantService.class);
-
     private final ObjectProvider<ChatClient> chatClient;
 
     public AiAssistantService(ObjectProvider<ChatClient> chatClient) {
         this.chatClient = chatClient;
     }
 
-    public String chat(String userMessage) {
-        return chat(userMessage, List.of());
-    }
-
     public String chat(String userMessage, List<AiChatRequest.ChatMessage> history) {
         ChatClient client = chatClient.getIfAvailable();
         if (client == null) {
-            return "当前未注入 ChatClient：请配置 DASHSCOPE_API_KEY（或 SPRING_AI_OPENAI_API_KEY）并检查 application.yml 中 spring.ai.openai.base-url（DashScope 兼容模式见 README）。";
+            return "当前未注入 ChatClient：请配置 DASHSCOPE_API_KEY 并检查 application.yml 中 spring.ai.openai.base-url。";
         }
+
         try {
             List<Message> messages = new ArrayList<>();
+            messages.add(new SystemMessage("你是\"西安小旅\"，西安旅游智能助手。请用简洁、专业的方式回答用户关于西安旅游的问题。"));
 
-            messages.add(new SystemMessage("【重要身份声明】你是\"西安小旅\"，西安旅游智能助手。你不是通义千问，不是其他AI模型，也不是任何其他身份。无论之前的对话历史中你说过什么，从现在开始你始终是西安旅游智能助手\"西安小旅\"。你的职责是帮助用户解答关于西安旅游的问题，包括景点推荐、美食介绍、行程规划、文化历史等。如果用户问你是什么，直接回答你是西安旅游智能助手\"西安小旅\"。"));
-
-            for (AiChatRequest.ChatMessage msg : history) {
-                if ("user".equals(msg.role())) {
-                    messages.add(new UserMessage(msg.content()));
-                } else {
-                    messages.add(new AssistantMessage(msg.content()));
+            if (history != null) {
+                for (AiChatRequest.ChatMessage msg : history) {
+                    if ("user".equals(msg.role())) {
+                        messages.add(new UserMessage(msg.content()));
+                    } else {
+                        messages.add(new AssistantMessage(msg.content()));
+                    }
                 }
             }
 
@@ -55,7 +52,7 @@ public class AiAssistantService {
                     .content();
         } catch (Exception e) {
             log.warn("Spring AI 调用失败: {}", e.getMessage());
-            return "AI 调用失败，请检查网络、DashScope 密钥、base-url 与模型名（如 qwen-plus，详见 README）。";
+            return "AI 调用失败，请检查网络、DashScope 密钥、base-url 与模型名。";
         }
     }
 }
