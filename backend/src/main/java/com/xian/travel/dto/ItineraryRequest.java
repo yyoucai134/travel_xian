@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public record ItineraryRequest(
+        String name,
         @Min(1) int days,
         @Min(1) int people,
         @NotNull String budget,

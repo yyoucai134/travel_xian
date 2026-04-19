@@ -28,7 +28,7 @@ const navItems = [
   {
     name: "热门景区推荐",
     children: [
-      { path: "/hot-attractions", name: "热门景区排行" }
+      { path: "/hot-attractions", name: "热门景区排行榜" }
     ]
   },
   {
@@ -51,7 +51,7 @@ const navItems = [
     name: "游客社区",
     children: [
       { path: "/community", name: "社区互动" },
-      { path: "/ai-demo", name: "AI智能对话" }
+      { path: "/ai-demo", name: "古都智旅小助手" }
     ]
   },
 

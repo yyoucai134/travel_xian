@@ -506,3 +506,47 @@ export type Performance = {
   createdAt: string;
   updatedAt: string;
 };
+
+// 行程相关API
+export type Itinerary = {
+  id: number;
+  name: string;
+  days: number;
+  people: number;
+  budget: string;
+  startDate: string;
+  interests: string;
+  preferences?: string;
+  specialNeeds?: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// 保存行程
+export async function saveItinerary(name: string, data: {
+  days: number;
+  people: number;
+  budget: string;
+  interests: string[];
+  startDate: string;
+  preferences?: string[];
+  specialNeeds?: string[];
+  existingItinerary?: any[];
+}) {
+  const requestData={name,...data};
+  const { data: itineraryId } = await http.post<ApiEnvelope<number>>('/api/itinerary/save', requestData);
+  return itineraryId;
+}
+
+// 获取用户行程列表
+export async function getUserItineraries() {
+  const { data } = await http.get<ApiEnvelope<Itinerary[]>>('/api/itinerary/list');
+  return data;
+}
+
+// 获取行程详情
+export async function getItineraryDetails(id: number) {
+  const { data } = await http.get<ApiEnvelope<{ days: ItineraryDay[] }>>(`/api/itinerary/${id}`);
+  return data;
+}

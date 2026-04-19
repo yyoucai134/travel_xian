@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { generateItinerary as apiGenerateItinerary, type ItineraryDay } from '../api/travel';
+import { generateItinerary as apiGenerateItinerary, saveItinerary as apiSaveItinerary, type ItineraryDay } from '../api/travel';
 
 const formData = ref({
   days: 2,
@@ -13,7 +13,10 @@ const formData = ref({
 });
 
 const isGenerating = ref(false);
+const isSaving = ref(false);
 const errorMessage = ref('');
+const saveSuccess = ref(false);
+const itineraryName = ref('');
 const generatedItinerary = ref<{ days: ItineraryDay[] }>({
   days: []
 });
@@ -43,6 +46,43 @@ const generateItinerary = async () => {
     errorMessage.value = '生成行程失败，请检查网络连接或稍后重试';
   } finally {
     isGenerating.value = false;
+  }
+};
+
+const saveItinerary = async () => {
+  if (!itineraryName.value.trim()) {
+    errorMessage.value = '请输入行程名称';
+    return;
+  }
+  
+  isSaving.value = true;
+  errorMessage.value = '';
+  saveSuccess.value = false;
+  
+  try {
+    const response = await apiSaveItinerary(itineraryName.value, {
+      days: formData.value.days,
+      people: formData.value.people,
+      interests: formData.value.interests,
+      budget: formData.value.budget,
+      startDate: formData.value.startDate,
+      preferences: formData.value.preferences,
+      specialNeeds: formData.value.specialNeeds
+    });
+    
+    if (response) {
+      saveSuccess.value = true;
+      setTimeout(() => {
+        saveSuccess.value = false;
+      }, 3000);
+    } else {
+      errorMessage.value = '保存行程失败，请重试';
+    }
+  } catch (error) {
+    console.error('保存行程失败:', error);
+    errorMessage.value = '保存行程失败，请先登录';
+  } finally {
+    isSaving.value = false;
   }
 };
 
@@ -142,6 +182,32 @@ const getWeatherIcon = (weather: string): string => {
       
       <div v-if="generatedItinerary.days.length" class="itinerary-section">
         <h3>生成的行程</h3>
+        
+        <!-- 保存行程表单 -->
+        <div class="save-form">
+          <div class="form-group">
+            <label for="itineraryName">行程名称：</label>
+            <input 
+              type="text" 
+              id="itineraryName" 
+              v-model="itineraryName" 
+              placeholder="请输入行程名称，如：西安3日文化之旅"
+            />
+          </div>
+          <button 
+            type="button" 
+            class="save-btn" 
+            :disabled="isSaving || !itineraryName.trim()"
+            @click="saveItinerary"
+          >
+            {{ isSaving ? '保存中...' : '保存行程' }}
+          </button>
+        </div>
+        
+        <div v-if="saveSuccess" class="success-message">
+          行程保存成功！可在个人中心查看
+        </div>
+        
         <div class="itinerary-days">
           <div v-for="day in generatedItinerary.days" :key="day.day" class="day-itinerary">
             <div class="day-header">
@@ -506,5 +572,73 @@ const getWeatherIcon = (weather: string): string => {
   border-radius: 4px;
   font-size: 0.875rem;
   text-align: center;
+}
+
+.save-form {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: #f8f5f2;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.save-form .form-group {
+  margin-bottom: 1rem;
+}
+
+.save-form .form-group input[type="text"] {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #e8e0d5;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.save-form .form-group input[type="text"]:focus {
+  outline: none;
+  border-color: #3d2914;
+  box-shadow: 0 0 0 3px rgba(61, 41, 20, 0.1);
+}
+
+.save-btn {
+  margin-top: 0.5rem;
+  padding: 0.75rem 2rem;
+  background: #3d2914;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: 0 3px 6px rgba(61, 41, 20, 0.2);
+}
+
+.save-btn:hover:not(:disabled) {
+  background: #6b4423;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px rgba(61, 41, 20, 0.3);
+}
+
+.save-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.success-message {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: #e8f5e8;
+  color: #2e7d32;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  text-align: center;
+  border-left: 4px solid #4caf50;
 }
 </style>

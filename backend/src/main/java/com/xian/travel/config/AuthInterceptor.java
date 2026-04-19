@@ -16,7 +16,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         // 不需要认证的路径
         if (path.startsWith("/api/auth") || 
             path.startsWith("/api/health") ||
-            path.startsWith("/api/weather")) {
+            path.startsWith("/api/weather") ||
+            path.startsWith("/api/itinerary/generate") ||
+            path.startsWith("/api/itinerary/modify")) {
             return true;
         }
         
@@ -42,6 +44,8 @@ public class AuthInterceptor implements HandlerInterceptor {
         try {
             String userIdStr = token.substring("mock-token-".length());
             Long userId = Long.parseLong(userIdStr);
+            // 将用户ID设置到请求属性中
+            request.setAttribute("userId", userId);
             // 这里可以添加更多的验证逻辑，比如检查用户是否存在
             return true;
         } catch (Exception e) {

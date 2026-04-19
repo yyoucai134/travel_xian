@@ -1,9 +1,16 @@
 package com.xian.travel.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.xian.travel.domain.Itinerary;
+import com.xian.travel.domain.ItineraryActivity;
+import com.xian.travel.domain.ItineraryDay;
 import com.xian.travel.dto.ItineraryRequest;
 import com.xian.travel.dto.ItineraryResponse;
 import com.xian.travel.dto.ItineraryResponse.Activity;
 import com.xian.travel.dto.ItineraryResponse.DayItinerary;
+import com.xian.travel.mapper.ItineraryActivityMapper;
+import com.xian.travel.mapper.ItineraryDayMapper;
+import com.xian.travel.mapper.ItineraryMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -11,6 +18,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +31,12 @@ public class ItineraryService {
     private final ObjectProvider<ChatClient> chatClient;
     @Resource
     private WeatherService weatherService;
+    @Resource
+    private ItineraryMapper itineraryMapper;
+    @Resource
+    private ItineraryDayMapper itineraryDayMapper;
+    @Resource
+    private ItineraryActivityMapper itineraryActivityMapper;
 
     public ItineraryService(ObjectProvider<ChatClient> chatClient) {
         this.chatClient = chatClient;
@@ -245,7 +259,7 @@ public class ItineraryService {
         }
 
         if (dayItineraries.isEmpty()) {
-            return generateDefaultItinerary(new ItineraryRequest(days, 1, "medium", List.of("历史文化", "美食"), "2026-04-12", null, null, null), weatherData);
+            return generateDefaultItinerary(new ItineraryRequest("默认行程", days, 1, "medium", List.of("历史文化", "美食"), "2026-04-12", null, null, null), weatherData);
         }
 
         return new ItineraryResponse(dayItineraries);
@@ -316,4 +330,136 @@ public class ItineraryService {
 
         return new ItineraryResponse(days);
     }
+
+    public Long saveItinerary(Long userId, String name, ItineraryRequest request, ItineraryResponse response) {
+        try {
+            // 保存行程主表
+            Itinerary itinerary = new Itinerary();
+            itinerary.setUserId(userId);
+            itinerary.setName(name);
+            itinerary.setDays(request.days());
+            itinerary.setPeople(request.people());
+            itinerary.setBudget(request.budget());
+            itinerary.setStartDate(LocalDateTime.parse(request.startDate() + "T00:00:00"));
+            itinerary.setInterests(String.join(",", request.interests()));
+            itinerary.setPreferences(request.preferences() != null ? String.join(",", request.preferences()) : null);
+            itinerary.setSpecialNeeds(request.specialNeeds() != null ? String.join(",", request.specialNeeds()) : null);
+            
+            // 构建行程内容
+            StringBuilder content = new StringBuilder();
+            for (DayItinerary day : response.days()) {
+                content.append("第").append(day.day()).append("天\n");
+                for (Activity activity : day.activities()) {
+                    content.append(activity.time()).append(" ").append(activity.activity()).append(" ").append(activity.description()).append("\n");
+                }
+            }
+            itinerary.setContent(content.toString());
+            
+            itineraryMapper.insert(itinerary);
+            
+            // 保存行程日程
+            for (DayItinerary dayItinerary : response.days()) {
+                ItineraryDay day = new ItineraryDay();
+                day.setItineraryId(itinerary.getId());
+                day.setDayNumber(dayItinerary.day());
+                day.setWeather(dayItinerary.weather());
+                itineraryDayMapper.insert(day);
+                
+                // 保存活动
+                int sortOrder = 1;
+                for (Activity activity : dayItinerary.activities()) {
+                    ItineraryActivity itineraryActivity = new ItineraryActivity();
+                    itineraryActivity.setDayId(day.getId());
+                    itineraryActivity.setTimeSlot(activity.time());
+                    itineraryActivity.setActivity(activity.activity());
+                    itineraryActivity.setDescription(activity.description());
+                    itineraryActivity.setSortOrder(sortOrder++);
+                    itineraryActivityMapper.insert(itineraryActivity);
+                }
+            }
+            
+            return itinerary.getId();
+        } catch (Exception e) {
+            log.error("保存行程失败: {}", e.getMessage());
+            throw new RuntimeException("保存行程失败", e);
+        }
+    }
+
+    public List<Itinerary> getUserItineraries(Long userId) {
+        try {
+            QueryWrapper<Itinerary> wrapper = new QueryWrapper<>();
+            wrapper.eq("user_id", userId)
+                   .orderByDesc("created_at");
+            return itineraryMapper.selectList(wrapper);
+        } catch (Exception e) {
+            log.error("获取用户行程失败: {}", e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    public Itinerary getItineraryById(Long id, Long userId) {
+        try {
+            QueryWrapper<Itinerary> wrapper = new QueryWrapper<>();
+            wrapper.eq("id", id);
+            return itineraryMapper.selectOne(wrapper);
+        } catch (Exception e) {
+            log.error("获取行程详情失败: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    public ItineraryResponse getItineraryDetails(Long id, Long userId) {
+        try {
+            // 获取行程主表
+            Itinerary itinerary = getItineraryById(id, userId);
+            if (itinerary == null) {
+                return null;
+            }
+            
+            // 直接从行程内容生成响应
+            // 这种方式可以避免查询不存在的数据库字段
+            String content = itinerary.getContent();
+            if (content == null || content.isEmpty()) {
+                return null;
+            }
+            
+            List<DayItinerary> dayItineraries = new ArrayList<>();
+            String[] daySections = content.split("第\\d+天");
+            
+            for (int i = 1; i < daySections.length; i++) {
+                String daySection = daySections[i];
+                List<Activity> activities = new ArrayList<>();
+                
+                String[] activityLines = daySection.split("\\n");
+                for (String line : activityLines) {
+                    line = line.trim();
+                    if (line.isEmpty()) continue;
+                    
+                    String[] parts = line.split(" ", 3);
+                    if (parts.length >= 3) {
+                        String time = parts[0];
+                        String activity = parts[1];
+                        String description = parts[2];
+                        activities.add(new Activity(time, activity, description));
+                    }
+                }
+                
+                if (!activities.isEmpty()) {
+                    // 这里可以从数据库中获取天气信息，或者使用默认值
+                    String weather = "晴，15-25℃";
+                    dayItineraries.add(new DayItinerary(i, activities, weather));
+                }
+            }
+            
+            if (dayItineraries.isEmpty()) {
+                return null;
+            }
+            
+            return new ItineraryResponse(dayItineraries);
+        } catch (Exception e) {
+            log.error("获取行程详情失败: {}", e.getMessage());
+            return null;
+        }
+    }
 }
+

@@ -44,6 +44,13 @@
                 <p>查看和管理您收藏的内容</p>
               </RouterLink>
             </div>
+            <div class="feature-item">
+              <RouterLink to="/my-itineraries" class="feature-link">
+                <div class="feature-icon">🗺️</div>
+                <h3>我的线路</h3>
+                <p>查看和管理您的智能行程</p>
+              </RouterLink>
+            </div>
           </div>
         </div>
       </div>

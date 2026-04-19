@@ -83,15 +83,15 @@ function clearConversation() {
 
 <template>
   <section class="ai-chat-container">
-    <h1>AI智能对话</h1>
+    <h1>古都智旅小助手</h1>
     
     <!-- 智能对话 -->
     <div class="card">
       <div class="card-header">
-        <h2>AI 智能对话</h2>
+        <h2>古都智旅小助手</h2>
         <button class="clear-btn" @click="clearConversation">清空对话</button>
       </div>
-      <p class="hint">后端走 Spring AI 的 OpenAI 兼容客户端，默认对接阿里云百炼；密钥请在后端配置 <code>DASHSCOPE_API_KEY</code>。</p>
+      <p class="hint">小助手在此！有什么问题都可以问问我哦~（内容均由AI生成）</p>
       
       <!-- 对话历史 -->
       <div class="chat-history">
