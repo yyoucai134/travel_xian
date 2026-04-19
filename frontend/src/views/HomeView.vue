@@ -1,623 +1,533 @@
+<!-- HomeView.vue - 带背景轮播图 -->
 <template>
   <div class="home-container">
-    <!-- 欢迎横幅 -->
-    <section class="welcome-banner">
-      <div class="banner-content">
-        <h1>古都智旅</h1>
-        <p>面向西安的AI赋能的智慧旅游服务平台</p>
-        <div class="weather-info" v-if="weatherData">
-          <span class="weather-icon">{{ weatherIcon }}</span>
-          <span class="weather-text">{{ weatherData.city }}: {{ weatherData.temperature }}°C {{ weatherData.description }}</span>
+    <!-- 欢迎横幅（带背景轮播） -->
+    <section class="hero-section">
+      <!-- 轮播背景层 -->
+      <div class="hero-carousel">
+        <div
+            v-for="(img, index) in carouselImages"
+            :key="index"
+            class="carousel-slide"
+            :class="{ active: currentIndex === index }"
+            :style="{ backgroundImage: `url(${img})` }"
+        />
+        <div class="carousel-overlay"></div>
+      </div>
+
+      <div class="hero-content">
+        <h1 class="hero-title">古都 · 智旅</h1>
+        <p class="hero-subtitle">千年古都，智慧启程</p>
+        <p class="hero-desc">一站式文旅服务，让您的西安之旅更从容、更精彩</p>
+      </div>
+
+      <!-- 轮播指示器 -->
+      <div class="carousel-indicators">
+        <span
+            v-for="(img, index) in carouselImages"
+            :key="index"
+            class="indicator-dot"
+            :class="{ active: currentIndex === index }"
+            @click="currentIndex = index"
+        ></span>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number">50+</span>
+          <span class="stat-label">精选景点</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">24h</span>
+          <span class="stat-label">智能客服</span>
         </div>
       </div>
     </section>
 
-    <!-- 功能模块 -->
-    <section class="card">
-      <h2>核心服务</h2>
-      <div class="module-grid-irregular">
-        <RouterLink to="/attractions" class="module-entry scenic" tabindex="0">
-          <span class="module-icon">🏞️</span>
-          <span class="module-title">景区信息</span>
-          <span class="module-desc">查询景点详情、门票价格、开放时间，了解实时人流状态</span>
-          <div class="feature-badge">热门</div>
+    <!-- 服务模块 -->
+    <section class="services-section">
+      <div class="section-header">
+        <h2>服务矩阵</h2>
+        <p>全方位覆盖您的旅行需求</p>
+      </div>
+      <div class="services-grid">
+        <RouterLink to="/attractions" class="service-card" style="--bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+          <div class="card-icon">🏞️</div>
+          <h3>景区信息</h3>
+          <p>景点排行、门票预约、实时人流</p>
+          <span class="card-arrow">→</span>
         </RouterLink>
-        <RouterLink to="/hot-attractions" class="module-entry hot" tabindex="0">
-          <span class="module-icon">🌟</span>
-          <span class="module-title">热门景区推荐</span>
-          <span class="module-desc">探索西安必游景点，查看热度排行榜和游客评价</span>
-          <div class="feature-badge">精选</div>
+        <RouterLink to="/hot-attractions" class="service-card" style="--bg: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+          <div class="card-icon">🌟</div>
+          <h3>热门推荐</h3>
+          <p>必游榜单、精彩介绍、游玩攻略</p>
+          <span class="card-arrow">→</span>
         </RouterLink>
-        <RouterLink to="/smart-itinerary" class="module-entry assistant" tabindex="0">
-          <span class="module-icon">🤖</span>
-          <span class="module-title">智能行程规划</span>
-          <span class="module-desc">根据预算、天数、偏好，AI生成个性化旅游行程</span>
-          <div class="feature-badge">AI</div>
+        <RouterLink to="/smart-itinerary" class="service-card" style="--bg: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+          <div class="card-icon">🤖</div>
+          <h3>游玩助手</h3>
+          <p>智能行程、美食识别、天气服务</p>
+          <span class="card-arrow">→</span>
         </RouterLink>
-        <RouterLink to="/nearby-facilities" class="module-entry facility" tabindex="0">
-          <span class="module-icon">�</span>
-          <span class="module-title">周边设施查询</span>
-          <span class="module-desc">快速找到附近卫生间、停车场、医院等便民设施</span>
-          <div class="feature-badge">实用</div>
+        <RouterLink to="/feedback" class="service-card" style="--bg: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+          <div class="card-icon">💬</div>
+          <h3>用户反馈</h3>
+          <p>客服热线、意见反馈、投诉建议</p>
+          <span class="card-arrow">→</span>
         </RouterLink>
-        <RouterLink to="/community" class="module-entry community" tabindex="0">
-          <span class="module-icon">👥</span>
-          <span class="module-title">游客社区</span>
-          <span class="module-desc">分享旅游经历，AI辅助生成优质内容，与其他游客互动</span>
-          <div class="feature-badge">互动</div>
+        <RouterLink to="/community" class="service-card" style="--bg: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+          <div class="card-icon">👥</div>
+          <h3>游客社区</h3>
+          <p>发帖互动、点赞评论、分享旅程</p>
+          <span class="card-arrow">→</span>
         </RouterLink>
-        <RouterLink to="/profile" class="module-entry profile" tabindex="0">
-          <span class="module-icon">🧑‍💼</span>
-          <span class="module-title">个人中心</span>
-          <span class="module-desc">管理我的订单、保存的线路、发布的帖子和收藏</span>
-          <div class="feature-badge">我的</div>
-        </RouterLink>
-        <RouterLink to="/weather" class="module-entry weather" tabindex="0">
-          <span class="module-icon">🌤️</span>
-          <span class="module-title">天气查询</span>
-          <span class="module-desc">获取实时天气和未来预报，合理安排出行计划</span>
-          <div class="feature-badge">实时</div>
-        </RouterLink>
-        <RouterLink to="/feedback" class="module-entry feedback" tabindex="0">
-          <span class="module-icon">💬</span>
-          <span class="module-title">用户反馈</span>
-          <span class="module-desc">提交建议或问题，联系客服，我们倾听您的声音</span>
-          <div class="feature-badge">支持</div>
+        <RouterLink to="/profile" class="service-card" style="--bg: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);">
+          <div class="card-icon">🧑‍💼</div>
+          <h3>个人中心</h3>
+          <p>订单管理、收藏线路、我的帖子</p>
+          <span class="card-arrow">→</span>
         </RouterLink>
       </div>
     </section>
 
-    <!-- 热门景点预览 -->
-    <section class="card">
-      <h2>热门景点预览</h2>
-      <div class="hot-spots-preview">
-        <div class="spot-card" v-for="spot in hotSpots" :key="spot.id">
-          <div class="spot-image">
-            <img :src="spot.image" :alt="spot.name" />
+    <!-- 使用引导 -->
+    <section class="guide-section">
+      <div class="guide-content">
+        <h2>开始您的长安之旅</h2>
+        <p>简单三步，畅游西安</p>
+        <div class="steps">
+          <div class="step">
+            <span class="step-number">01</span>
+            <span class="step-text">选择服务</span>
           </div>
-          <div class="spot-info">
-            <h3>{{ spot.name }}</h3>
-            <p>{{ spot.description }}</p>
-            <div class="spot-meta">
-              <span class="crowd-level" :class="spot.crowdLevel">
-                {{ spot.crowdLevelText }}
-              </span>
-              <span class="rating">{{ spot.rating }} ⭐</span>
-            </div>
+          <div class="step-line"></div>
+          <div class="step">
+            <span class="step-number">02</span>
+            <span class="step-text">智能规划</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step">
+            <span class="step-number">03</span>
+            <span class="step-text">畅享旅程</span>
           </div>
         </div>
+        <RouterLink to="/smart-itinerary" class="guide-btn">开始规划 →</RouterLink>
       </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { RouterLink } from 'vue-router';
 
-// 天气数据
-const weatherData = ref({
-  city: '西安',
-  temperature: 22,
-  description: '晴'
+// 6张西安主题背景图片
+const carouselImages = [
+  'https://seopic.699pic.com/photo/50094/9350.jpg_wh1200.jpg',
+  'https://img1.qunarzz.com/travel/d6/1506/4a/9f094c9c2830aa.jpg_r_640x421x70_75f20c8f.jpg',
+  'https://imgs.699pic.com/images/600/910/119.jpg!detail.v1',
+  'https://so1.360tres.com/t016ef4fd7dcf7c417b.jpg',
+  'https://img1.qunarzz.com/travel/d2/1609/e1/ee72d9dc79199ab5.jpg_r_640x426x70_31a32291.jpg',
+  'https://bpic.588ku.com/back_origin_min_pic/23/08/18/f9c0c9355d5167d9241dd941cbfe27bc.jpg!/fw/750/quality/99/unsharp/true/compress/true'
+];
+
+const currentIndex = ref(0);
+let intervalId: number;
+
+// 自动轮播
+const startCarousel = () => {
+  intervalId = window.setInterval(() => {
+    currentIndex.value = (currentIndex.value + 1) % carouselImages.length;
+  }, 5000); // 5秒切换一张
+};
+
+// 预加载图片
+const preloadImages = () => {
+  carouselImages.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+};
+
+onMounted(() => {
+  preloadImages();
+  startCarousel();
 });
 
-// 天气图标映射
-const weatherIcon = ref('☀️');
-
-// 热门景点数据
-const hotSpots = ref([
-  {
-    id: 1,
-    name: '兵马俑',
-    description: '世界八大奇迹之一，秦始皇陵的陪葬坑',
-    image: '/image/bing.jpeg',
-    crowdLevel: 'medium',
-    crowdLevelText: '人流适中',
-    rating: 4.8
-  },
-  {
-    id: 2,
-    name: '大雁塔',
-    description: '唐代建筑，存放玄奘法师从天竺带回的佛经',
-    image: '/image/tower.jpeg',
-    crowdLevel: 'high',
-    crowdLevelText: '人流较多',
-    rating: 4.7
-  },
-  {
-    id: 3,
-    name: '城墙',
-    description: '中国现存最完整的古代城垣之一',
-    image: '/image/wall.jpeg',
-    crowdLevel: 'low',
-    crowdLevelText: '人流较少',
-    rating: 4.6
-  }
-]);
-
-// 页面加载时的动画效果
-onMounted(() => {
-  // 添加页面加载动画
-  const modules = document.querySelectorAll('.module-entry');
-  modules.forEach((module, index) => {
-    setTimeout(() => {
-      module.classList.add('animate-in');
-    }, index * 100);
-  });
-  
-  // 添加热门景点卡片动画
-  const spotCards = document.querySelectorAll('.spot-card');
-  spotCards.forEach((card, index) => {
-    setTimeout(() => {
-      card.classList.add('animate-in');
-    }, 500 + index * 150);
-  });
+onUnmounted(() => {
+  if (intervalId) clearInterval(intervalId);
 });
 </script>
 
 <style scoped>
 .home-container {
-  max-width: 1200px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 20px;
 }
 
-/* 欢迎横幅 */
-.welcome-banner {
-  background: linear-gradient(135deg, #f9e6ca 0%, #faecd4 100%);
-  border-radius: 20px;
-  padding: 40px;
-  margin-bottom: 30px;
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(139, 69, 19, 0.15);
-  animation: bannerFadeIn 1s ease-out;
-}
-
-@keyframes bannerFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.banner-content h1 {
-  font-size: 2.5rem;
-  color: #8b4513;
-  margin-bottom: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-
-.banner-content p {
-  font-size: 1.2rem;
-  color: #6b6358;
-  margin-bottom: 20px;
-}
-
-.weather-info {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 1.1rem;
-  color: #8b4513;
-  background: rgba(255, 255, 255, 0.7);
-  padding: 10px 20px;
-  border-radius: 30px;
-  display: inline-block;
-}
-
-.weather-icon {
-  font-size: 1.5rem;
-}
-
-.card {
-  background: #fffdf9;
-  border: 1px solid #e5ddd0;
-  border-radius: 16px;
-  padding: 2rem 2.2rem 2.5rem 2.2rem;
-  margin-bottom: 2rem;
-  box-shadow: 0 8px 24px rgba(44, 36, 22, 0.07);
-  text-align: center;
-  animation: cardFadeIn 0.8s ease-out;
-}
-
-@keyframes cardFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.card h2 {
-  margin: 0 0 1.25rem;
-  font-size: 1.35rem;
-  color: #8b4513;
-  border-bottom: 2.5px solid #c9a227;
-  padding-bottom: 0.5rem;
-  display: inline-block;
-  letter-spacing: 0.07em;
-  font-weight: 700;
-}
-
-/* 首页模块入口 - 不等比例布局 grid */
-.module-grid-irregular {
-  display: grid;
-  grid-template-areas: 
-    "scenic scenic hot assistant"
-    "scenic scenic facility weather"
-    "community profile feedback feedback";
-  grid-template-columns: 2fr 2fr 1.5fr 1.5fr;
-  grid-template-rows: minmax(140px, 1.2fr) minmax(140px, 1.2fr) minmax(120px, 1fr);
-  gap: 1.5rem;
-  margin: 2rem 0 1rem 0;
-}
-
-/* 各模块占格子大小 */
-.module-entry {
-  background: linear-gradient(120deg, #f9e6ca 87%, #faecd4 100%);
-  border: 1.5px solid #e5ddd0;
-  border-radius: 18px;
-  box-shadow: 0 4px 16px 0 rgba(139, 69, 19, 0.11);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  cursor: pointer;
-  outline: none;
+/* 欢迎横幅 - 轮播版本 */
+.hero-section {
   position: relative;
   overflow: hidden;
-  transition: all 0.3s ease;
-  transform-style: preserve-3d;
-  transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+  background: transparent;
+  border-radius: 32px;
+  padding: 3rem 2rem;
+  margin-bottom: 3rem;
+  text-align: center;
+  color: white;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 轮播背景层 */
+.hero-carousel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.carousel-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
   opacity: 0;
-  transform: translateY(20px);
-  min-width: 0;
-  min-height: 0;
-  padding: 1.5rem 1.1rem;
-  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s, border-color 0.3s;
+  transition: opacity 1s ease-in-out;
 }
 
-.module-entry.animate-in {
+.carousel-slide.active {
   opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
-.module-entry:hover {
-  transform: perspective(1000px) rotateX(5deg) rotateY(5deg) translateY(-10px);
-  box-shadow: 0 12px 24px 0 rgba(139, 69, 19, 0.2);
-  border-color: #c9a227;
+/* 半透明遮罩 - 保证文字可读性 */
+.carousel-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(44, 36, 22, 0.7) 0%, rgba(74, 58, 40, 0.6) 100%);
+  z-index: 1;
+}
+
+/* 轮播指示器 */
+.carousel-indicators {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.indicator-dot {
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.indicator-dot:hover {
+  background: rgba(255, 255, 255, 0.7);
+  transform: scale(1.2);
+}
+
+.indicator-dot.active {
+  width: 24px;
+  background: #d9b382;
+  border-radius: 4px;
+}
+
+/* 内容区域 - 提高层级 */
+.hero-content {
+  position: relative;
   z-index: 2;
 }
 
-.module-entry:active {
-  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(-5px);
-  box-shadow: 0 6px 12px 0 rgba(139, 69, 19, 0.15);
+.hero-stats {
+  position: relative;
+  z-index: 2;
 }
 
-.module-entry:before {
-  content: "";
-  position: absolute;
-  top: -55px;
-  right: -65px;
-  width: 110px;
-  height: 110px;
-  background: rgba(201, 162, 39, 0.08);
-  border-radius: 50%;
-  z-index: 0;
-  pointer-events: none;
-  transition: all 0.3s ease;
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #fff 0%, #d9b382 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.module-entry:hover:before {
-  transform: scale(1.2);
-  background: rgba(201, 162, 39, 0.15);
+.hero-subtitle {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  margin-bottom: 0.75rem;
 }
 
-/* 按重要性调节模块大小、风格和字体 */
-.module-entry.scenic {
-  grid-area: scenic;
-  min-height: 250px;
-  font-size: 1.1rem;
-  padding-top: 2.3rem;
-  padding-bottom: 2.3rem;
+.hero-desc {
+  font-size: 0.95rem;
+  opacity: 0.75;
+  max-width: 500px;
+  margin: 0 auto;
 }
 
-.module-entry.hot {
-  grid-area: hot;
-  min-height: 140px;
-  font-size: 1rem;
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  margin-top: 2rem;
 }
 
-.module-entry.assistant {
-  grid-area: assistant;
-  min-height: 140px;
-  font-size: 0.98rem;
+.stat-item {
+  text-align: center;
 }
 
-.module-entry.facility {
-  grid-area: facility;
-  min-height: 140px;
-  font-size: 0.98rem;
+.stat-number {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #d9b382;
 }
 
-.module-entry.weather {
-  grid-area: weather;
-  min-height: 140px;
-  font-size: 0.98rem;
+.stat-label {
+  font-size: 0.8rem;
+  opacity: 0.7;
 }
 
-.module-entry.profile {
-  grid-area: profile;
-  min-height: 120px;
-  font-size: 0.96rem;
+/* 服务模块 */
+.services-section {
+  margin-bottom: 4rem;
 }
 
-.module-entry.feedback {
-  grid-area: feedback;
-  min-height: 120px;
+.section-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.section-header h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #2c2416;
+  margin-bottom: 0.5rem;
+}
+
+.section-header p {
+  color: #888;
   font-size: 0.95rem;
 }
 
-.module-entry.community {
-  grid-area: community;
-  min-height: 120px;
-  font-size: 0.97rem;
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
 }
 
-.module-icon {
-  font-size: 2.8rem;
+.service-card {
+  background: white;
+  border-radius: 24px;
+  padding: 1.8rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border: 1px solid #f0ebe4;
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+
+.service-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.1);
+  border-color: transparent;
+}
+
+.service-card:hover::before {
+  opacity: 1;
+}
+
+.card-icon {
+  font-size: 2.5rem;
   margin-bottom: 1rem;
-  color: #8b4513;
-  filter: drop-shadow(0 4px 10px #c9a22718);
-  z-index: 2;
-  pointer-events: none;
-  user-select: none;
-  transition: transform 0.3s ease;
 }
 
-.module-entry:hover .module-icon {
-  transform: scale(1.1);
-  filter: drop-shadow(0 6px 15px #c9a22730);
-}
-
-.module-title {
-  font-size: 1.15rem;
+.service-card h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
   color: #2c2416;
-  font-weight: bold;
-  letter-spacing: 0.01em;
   margin-bottom: 0.5rem;
-  z-index: 2;
-  position: relative;
-  pointer-events: none;
-  user-select: none;
-  text-shadow: 0 1px 2px #fff4;
-  transition: color 0.3s ease;
 }
 
-.module-entry:hover .module-title {
-  color: #8b4513;
+.service-card p {
+  font-size: 0.85rem;
+  color: #888;
+  line-height: 1.5;
+  margin-bottom: 1rem;
 }
 
-.module-desc {
-  font-size: 0.9rem;
-  color: #6b6358;
-  z-index: 2;
-  position: relative;
-  pointer-events: none;
-  user-select: none;
-  margin: 0 auto;
-  line-height: 1.4;
+.card-arrow {
+  display: inline-block;
+  font-size: 1rem;
+  color: #b45f2b;
+  transition: transform 0.2s ease;
+}
+
+.service-card:hover .card-arrow {
+  transform: translateX(4px);
+}
+
+/* 使用引导 */
+.guide-section {
+  background: linear-gradient(135deg, #faf8f5 0%, #f5f0ea 100%);
+  border-radius: 32px;
+  padding: 2.5rem;
   text-align: center;
-  flex: 1;
+}
+
+.guide-content h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #2c2416;
+  margin-bottom: 0.5rem;
+}
+
+.guide-content > p {
+  color: #888;
+  margin-bottom: 2rem;
+}
+
+.steps {
   display: flex;
   align-items: center;
-  transition: color 0.3s ease;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
 }
 
-.module-entry:hover .module-desc {
-  color: #5a5248;
-}
-
-.feature-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: #c9a227;
-  color: white;
-  font-size: 0.7rem;
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-weight: bold;
-  z-index: 3;
-  transition: all 0.3s ease;
-}
-
-.module-entry:hover .feature-badge {
-  transform: scale(1.1);
-  background: #8b4513;
-}
-
-/* 热门景点预览 */
-.hot-spots-preview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-  margin-top: 20px;
-}
-
-.spot-card {
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  opacity: 0;
-  transform: translateY(20px);
+.step {
   display: flex;
-  flex-direction: column;
-  height: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  background: white;
+  padding: 0.6rem 1.2rem;
+  border-radius: 40px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.spot-card.animate-in {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-
-.spot-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-}
-
-.spot-image {
-  height: 200px;
-  overflow: hidden;
-}
-
-.spot-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.spot-card:hover .spot-image img {
-  transform: scale(1.05);
-}
-
-.spot-info {
-  padding: 15px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.spot-info h3 {
-  margin: 0 0 10px 0;
-  color: #8b4513;
+.step-number {
+  font-weight: 700;
+  color: #b45f2b;
   font-size: 1.1rem;
 }
 
-.spot-info p {
-  margin: 0 0 15px 0;
-  color: #6b6358;
+.step-text {
   font-size: 0.9rem;
-  line-height: 1.4;
-  flex: 1;
+  color: #4a4a4a;
 }
 
-.spot-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: auto;
+.step-line {
+  width: 40px;
+  height: 1px;
+  background: #ddd;
 }
 
-.crowd-level {
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  font-weight: bold;
+.guide-btn {
+  display: inline-block;
+  background: #b45f2b;
+  color: white;
+  text-decoration: none;
+  padding: 0.8rem 2rem;
+  border-radius: 40px;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
-.crowd-level.low {
-  background: #d4edda;
-  color: #155724;
+.guide-btn:hover {
+  background: #9a4e22;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(180, 95, 43, 0.2);
 }
 
-.crowd-level.medium {
-  background: #fff3cd;
-  color: #856404;
-}
-
-.crowd-level.high {
-  background: #f8d7da;
-  color: #721c24;
-}
-
-.rating {
-  color: #c9a227;
-  font-weight: bold;
-  font-size: 0.9rem;
-}
-
-@media (max-width: 1024px) {
-  .module-grid-irregular {
-    grid-template-areas:
-      "scenic scenic"
-      "hot assistant"
-      "facility weather"
-      "community profile"
-      "feedback feedback";
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto;
-    gap: 1.2rem;
+/* 响应式 */
+@media (max-width: 900px) {
+  .hero-title {
+    font-size: 2.5rem;
   }
-  
-  .module-entry, .module-entry.scenic {
-    min-height: 120px;
-    padding: 1.2rem 0.8rem;
+
+  .hero-stats {
+    gap: 1.5rem;
   }
-  
-  .hot-spots-preview {
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+
+  .hero-section {
+    min-height: 350px;
+    padding: 2rem 1.5rem;
   }
 }
 
 @media (max-width: 600px) {
-  .home-container {
-    padding: 10px;
-  }
-  
-  .welcome-banner {
-    padding: 30px 20px;
-  }
-  
-  .banner-content h1 {
-    font-size: 2rem;
-  }
-  
-  .module-grid-irregular {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  
-  .module-entry {
-    min-height: 100px;
-    padding: 1rem 0.6rem;
-  }
-  
-  .module-icon {
-    font-size: 2.2rem;
-  }
-  
-  .module-title {
-    font-size: 1rem;
-  }
-  
-  .module-desc {
-    font-size: 0.8rem;
-  }
-  
-  .hot-spots-preview {
+  .services-grid {
     grid-template-columns: 1fr;
   }
-  
-  .card {
-    padding: 1.5rem 1.2rem;
+
+  .steps {
+    flex-direction: column;
+  }
+
+  .step-line {
+    width: 1px;
+    height: 20px;
+  }
+
+  .hero-stats {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .hero-section {
+    min-height: 300px;
+    padding: 1.5rem 1rem;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+
+  .indicator-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .indicator-dot.active {
+    width: 20px;
   }
 }
 </style>

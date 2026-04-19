@@ -1,3 +1,4 @@
+// router/index.ts - 修复版
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 import HomeView from "../views/HomeView.vue";
 import AttractionsView from "../views/AttractionsView.vue";
@@ -5,7 +6,6 @@ import HotAttractionsView from "../views/HotAttractionsView.vue";
 import AiDemoView from "../views/AiDemoView.vue";
 import AttractionDetailView from "../views/AttractionDetailView.vue";
 import CrowdStatusView from "../views/CrowdStatusView.vue";
-import AiFoodRecognitionView from "../views/AiFoodRecognitionView.vue";
 import SmartItineraryView from "../views/SmartItineraryView.vue";
 import WeatherView from "../views/WeatherView.vue";
 import FacilityView from "../views/FacilityView.vue";
@@ -30,7 +30,6 @@ const routes: RouteRecordRaw[] = [
   { path: "/attraction-detail/:id", name: "attraction-detail", component: AttractionDetailView, meta: { requiresAuth: true } },
   { path: "/crowd-status", name: "crowd-status", component: CrowdStatusView, meta: { requiresAuth: true } },
   { path: "/ai-demo", name: "ai-demo", component: AiDemoView, meta: { requiresAuth: true } },
-  { path: "/ai-food-recognition", name: "ai-food-recognition", component: AiFoodRecognitionView, meta: { requiresAuth: true } },
   { path: "/smart-itinerary", name: "smart-itinerary", component: SmartItineraryView, meta: { requiresAuth: true } },
   { path: "/weather", name: "weather", component: WeatherView, meta: { requiresAuth: true } },
   { path: "/nearby-facilities", name: "nearby-facilities", component: FacilityView, meta: { requiresAuth: true } },
@@ -44,10 +43,31 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  // 添加滚动行为配置 - 解决跳转后停留在底部的问题
+  scrollBehavior(to, _from, savedPosition) {
+    // 使用下划线前缀表示未使用的参数，消除 ESLint 警告
+    // 如果有保存的位置（浏览器前进/后退），则恢复到该位置
+    if (savedPosition) {
+      return savedPosition
+    }
+
+    // 如果有锚点（例如 #section），则滚动到锚点位置
+    if (to.hash) {
+      return {
+        el: to.hash,
+        behavior: 'smooth',
+        top: 80 // 考虑固定导航栏的高度偏移
+      }
+    }
+
+    // 默认滚动到页面顶部，使用平滑滚动
+    return { top: 0, behavior: 'smooth' }
+  }
 });
 
 // 路由守卫
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
+  // 使用下划线前缀表示未使用的参数
   // 检查是否需要登录
   if (to.meta.requiresAuth !== false) {
     // 检查是否已登录
@@ -63,6 +83,14 @@ router.beforeEach((to, from, next) => {
     // 不需要登录，直接访问
     next();
   }
+});
+
+// 添加路由后置守卫，确保每次路由切换后都滚动到顶部
+router.afterEach(() => {
+  // 双重保险：确保滚动到顶部
+  setTimeout(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 50);
 });
 
 export default router;
