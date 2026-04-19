@@ -120,8 +120,10 @@ onMounted(() => {
 
 <template>
   <div class="attractions-view">
-    <h2>西安景点大全</h2>
-    <p class="subtitle">探索千年古都的每一处风景</p>
+    <div class="page-header">
+      <h2>西安景点大全</h2>
+      <p class="subtitle">探索千年古都的每一处风景</p>
+    </div>
 
     <!-- 搜索栏 -->
     <div class="search-bar">
@@ -199,14 +201,26 @@ onMounted(() => {
   margin: 0 auto;
 }
 
+.page-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding: 2rem 0;
+  background: linear-gradient(135deg, #f8f5f0 0%, #f0ebe3 100%);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
 h2 {
   color: #8b4513;
   margin-bottom: 0.5rem;
+  font-size: 2rem;
+  font-weight: 700;
 }
 
 .subtitle {
   color: #666;
-  margin-bottom: 2rem;
+  margin-bottom: 0;
+  font-size: 1.1rem;
 }
 
 .search-bar {

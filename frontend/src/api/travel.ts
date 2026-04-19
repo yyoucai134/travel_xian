@@ -130,6 +130,7 @@ export type ItineraryActivity = {
 export type ItineraryDay = {
   day: number;
   activities: ItineraryActivity[];
+  weather: string;
 };
 
 export type Feedback = {
@@ -340,6 +341,50 @@ export async function getUserInfo() {
   return data;
 }
 
+// 个人中心相关API
+export async function getMyPosts() {
+  const username = localStorage.getItem('username');
+  if (!username) {
+    throw new Error('用户未登录');
+  }
+  const { data } = await http.get<ApiEnvelope<any[]>>('/api/user/posts', {
+    params: { username }
+  });
+  return data;
+}
+
+export async function deletePost(postId: number) {
+  const username = localStorage.getItem('username');
+  if (!username) {
+    throw new Error('用户未登录');
+  }
+  const { data } = await http.delete<ApiEnvelope<void>>(`/api/user/posts/${postId}`, {
+    params: { username }
+  });
+  return data;
+}
+
+export async function getMyCollections() {
+  const username = localStorage.getItem('username');
+  if (!username) {
+    throw new Error('用户未登录');
+  }
+  const { data } = await http.get<ApiEnvelope<any[]>>('/api/user/collections', {
+    params: { username }
+  });
+  return data;
+}
+
+export async function removeCollection(postId: number) {
+  const username = localStorage.getItem('username');
+  if (!username) {
+    throw new Error('用户未登录');
+  }
+  const { data } = await http.delete<ApiEnvelope<void>>(`/api/user/collections/${postId}`, {
+    params: { username }
+  });
+  return data;
+}
 
 export async function getPerformances(params?: {
   category?: string;
@@ -445,3 +490,19 @@ export async function createReservation(reservation: {
   const { data } = await http.post<ApiEnvelope<Reservation>>("/api/reservations", reservation);
   return data;
 }
+
+// 缺失的类型定义
+export type Performance = {
+  id: number;
+  title: string;
+  category: string;
+  venue: string;
+  startTime: string;
+  endTime: string;
+  price: string;
+  description: string;
+  imageUrl: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+};

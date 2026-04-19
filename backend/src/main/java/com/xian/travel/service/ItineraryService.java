@@ -30,49 +30,61 @@ public class ItineraryService {
 
     public ItineraryResponse generateItinerary(ItineraryRequest request) {
         ChatClient client = chatClient.getIfAvailable();
+        Map<String, Object> weatherData = null;
+        String weatherInfo = "";
+        
+        try {
+            weatherData = weatherService.getFullWeather("610100");
+            weatherInfo = getWeatherInfoFromData(weatherData);
+        } catch (Exception e) {
+            log.warn("获取天气信息失败: {}", e.getMessage());
+        }
+        
         if (client == null) {
-            // 返回默认行程
-            return generateDefaultItinerary(request);
+            return generateDefaultItinerary(request, weatherData);
         }
 
         try {
-            // 获取天气信息
-            String weatherInfo = getWeatherInfo(request.startDate());
-            
             String prompt = buildItineraryPrompt(request, weatherInfo);
             String response = client.prompt()
                     .user(prompt)
                     .call()
                     .content();
 
-            return parseItineraryResponse(response, request.days());
+            return parseItineraryResponse(response, request.days(), weatherData);
         } catch (Exception e) {
             log.warn("AI itinerary generation failed: {}", e.getMessage());
-            return generateDefaultItinerary(request);
+            return generateDefaultItinerary(request, weatherData);
         }
     }
 
     public ItineraryResponse modifyItinerary(ItineraryRequest request) {
         ChatClient client = chatClient.getIfAvailable();
+        Map<String, Object> weatherData = null;
+        String weatherInfo = "";
+        
+        try {
+            weatherData = weatherService.getFullWeather("610100");
+            weatherInfo = getWeatherInfoFromData(weatherData);
+        } catch (Exception e) {
+            log.warn("获取天气信息失败: {}", e.getMessage());
+        }
+        
         if (client == null) {
-            // 返回默认修改后的行程
-            return generateDefaultItinerary(request);
+            return generateDefaultItinerary(request, weatherData);
         }
 
         try {
-            // 获取天气信息
-            String weatherInfo = getWeatherInfo(request.startDate());
-            
             String prompt = buildModifyItineraryPrompt(request, weatherInfo);
             String response = client.prompt()
                     .user(prompt)
                     .call()
                     .content();
 
-            return parseItineraryResponse(response, request.days());
+            return parseItineraryResponse(response, request.days(), weatherData);
         } catch (Exception e) {
             log.warn("AI itinerary modification failed: {}", e.getMessage());
-            return generateDefaultItinerary(request);
+            return generateDefaultItinerary(request, weatherData);
         }
     }
 
@@ -104,6 +116,20 @@ public class ItineraryService {
             log.warn("Failed to get weather info: {}", e.getMessage());
             return "天气信息获取失败，使用默认天气";
         }
+    }
+    
+    private String getWeatherInfoFromData(Map<String, Object> weatherData) {
+        if (weatherData == null) {
+            return "天气信息获取失败";
+        }
+        StringBuilder info = new StringBuilder("天气信息：\n");
+        if (weatherData.get("lives") != null) {
+            info.append("实时天气：").append(weatherData.get("lives").toString()).append("\n");
+        }
+        if (weatherData.get("forecasts") != null) {
+            info.append("天气预报：").append(weatherData.get("forecasts").toString());
+        }
+        return info.toString();
     }
 
     private String buildItineraryPrompt(ItineraryRequest request, String weatherInfo) {
@@ -190,7 +216,7 @@ public class ItineraryService {
         return "请优化以下旅行贴文，使其更加生动、吸引人，同时保持原意：\n" + content;
     }
 
-    private ItineraryResponse parseItineraryResponse(String response, int days) {
+    private ItineraryResponse parseItineraryResponse(String response, int days, Map<String, Object> weatherData) {
         List<DayItinerary> dayItineraries = new ArrayList<>();
         String[] daySections = response.split("第\\d+天");
 
@@ -203,7 +229,6 @@ public class ItineraryService {
                 line = line.trim();
                 if (line.isEmpty()) continue;
 
-                // 解析活动行：时间 活动 描述
                 String[] parts = line.split(" ", 3);
                 if (parts.length >= 3) {
                     String time = parts[0];
@@ -214,31 +239,60 @@ public class ItineraryService {
             }
 
             if (!activities.isEmpty()) {
-                dayItineraries.add(new DayItinerary(i, activities));
+                String weather = getWeatherForDay(i, weatherData);
+                dayItineraries.add(new DayItinerary(i, activities, weather));
             }
         }
 
-        // 如果解析失败，返回默认行程
         if (dayItineraries.isEmpty()) {
-            return generateDefaultItinerary(new ItineraryRequest(days, 1, "medium", List.of("历史文化", "美食"), "2026-04-12", null, null, null));
+            return generateDefaultItinerary(new ItineraryRequest(days, 1, "medium", List.of("历史文化", "美食"), "2026-04-12", null, null, null), weatherData);
         }
 
         return new ItineraryResponse(dayItineraries);
     }
+    
+    private String getWeatherForDay(int day, Map<String, Object> weatherData) {
+        if (weatherData == null) {
+            return "晴，15-25℃";
+        }
+        try {
+            Object forecastsObj = weatherData.get("forecasts");
+            if (forecastsObj != null) {
+                com.alibaba.fastjson.JSONArray forecasts = (com.alibaba.fastjson.JSONArray) forecastsObj;
+                if (forecasts != null && !forecasts.isEmpty()) {
+                    Object firstItem = forecasts.get(0);
+                    if (firstItem instanceof com.alibaba.fastjson.JSONObject) {
+                        com.alibaba.fastjson.JSONObject forecastObj = (com.alibaba.fastjson.JSONObject) firstItem;
+                        com.alibaba.fastjson.JSONArray casts = forecastObj.getJSONArray("casts");
+                        if (casts != null && day <= casts.size()) {
+                            com.alibaba.fastjson.JSONObject dayCast = casts.getJSONObject(day - 1);
+                            if (dayCast != null) {
+                                String dayWeather = dayCast.getString("daytemp") + "℃";
+                                String nightTemp = dayCast.getString("nighttemp") + "℃";
+                                String weather = dayCast.getString("dayweather");
+                                return weather + "，" + dayWeather + "/" + nightTemp;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("解析天气预报失败: {}", e.getMessage());
+        }
+        return "晴，15-25℃";
+    }
 
-    private ItineraryResponse generateDefaultItinerary(ItineraryRequest request) {
+    private ItineraryResponse generateDefaultItinerary(ItineraryRequest request, Map<String, Object> weatherData) {
         List<DayItinerary> days = new ArrayList<>();
 
-        // 第一天行程
         List<Activity> day1Activities = List.of(
                 new Activity("09:00-11:30", "兵马俑博物馆", "参观世界第八大奇迹，了解秦代历史"),
                 new Activity("12:30-13:30", "兵马俑附近午餐", "品尝当地特色美食"),
                 new Activity("14:30-17:00", "华清宫", "游览唐代皇家园林"),
                 new Activity("18:00-19:30", "回民街", "品尝西安特色小吃")
         );
-        days.add(new DayItinerary(1, day1Activities));
+        days.add(new DayItinerary(1, day1Activities, getWeatherForDay(1, weatherData)));
 
-        // 第二天行程
         if (request.days() >= 2) {
             List<Activity> day2Activities = List.of(
                     new Activity("09:00-11:00", "陕西历史博物馆", "了解陕西历史文化"),
@@ -246,10 +300,9 @@ public class ItineraryService {
                     new Activity("12:30-13:30", "大雁塔附近午餐", "品尝当地特色美食"),
                     new Activity("14:30-17:00", "明城墙", "骑行游览明代城墙")
             );
-            days.add(new DayItinerary(2, day2Activities));
+            days.add(new DayItinerary(2, day2Activities, getWeatherForDay(2, weatherData)));
         }
 
-        // 第三天行程（如果需要）
         if (request.days() >= 3) {
             List<Activity> day3Activities = List.of(
                     new Activity("09:00-11:00", "小雁塔", "参观唐代佛教建筑"),
@@ -258,7 +311,7 @@ public class ItineraryService {
                     new Activity("14:30-17:00", "大唐芙蓉园", "游览唐代皇家园林"),
                     new Activity("18:00-19:30", "大唐不夜城", "体验唐代文化街区")
             );
-            days.add(new DayItinerary(3, day3Activities));
+            days.add(new DayItinerary(3, day3Activities, getWeatherForDay(3, weatherData)));
         }
 
         return new ItineraryResponse(days);

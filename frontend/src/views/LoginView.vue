@@ -31,8 +31,8 @@ const submitLogin = async (e: Event) => {
     localStorage.setItem('token', response.data.token);
     localStorage.setItem('username', response.data.user.username);
     
-    // 跳转到游客社区
-    router.push('/community');
+    // 跳转到首页
+    router.push('/');
   } catch (error: any) {
     console.error('登录失败:', error);
     errorMessage.value = error.response?.data?.message || '登录失败，请检查用户名和密码';

@@ -31,20 +31,6 @@
           <h2>个人中心</h2>
           <div class="feature-grid">
             <div class="feature-item">
-              <RouterLink to="/ticket-orders" class="feature-link">
-                <div class="feature-icon">🎫</div>
-                <h3>门票订单</h3>
-                <p>查看和管理您的门票订单</p>
-              </RouterLink>
-            </div>
-            <div class="feature-item">
-              <RouterLink to="/my-itineraries" class="feature-link">
-                <div class="feature-icon">🗺️</div>
-                <h3>我的线路</h3>
-                <p>查看和管理您的旅游线路</p>
-              </RouterLink>
-            </div>
-            <div class="feature-item">
               <RouterLink to="/my-posts" class="feature-link">
                 <div class="feature-icon">📝</div>
                 <h3>我的帖子</h3>

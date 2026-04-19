@@ -4,7 +4,7 @@
     <section class="welcome-banner">
       <div class="banner-content">
         <h1>古都智旅</h1>
-        <p>AI赋能的智慧旅游服务平台</p>
+        <p>面向西安的AI赋能的智慧旅游服务平台</p>
         <div class="weather-info" v-if="weatherData">
           <span class="weather-icon">{{ weatherIcon }}</span>
           <span class="weather-text">{{ weatherData.city }}: {{ weatherData.temperature }}°C {{ weatherData.description }}</span>
@@ -111,7 +111,7 @@ const hotSpots = ref([
     id: 1,
     name: '兵马俑',
     description: '世界八大奇迹之一，秦始皇陵的陪葬坑',
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Terracotta%20Army%20in%20Xian%2C%20China%2C%20ancient%20clay%20soldiers%2C%20historical%20site%2C%20tourist%20attraction&image_size=landscape_4_3',
+    image: '/image/bing.jpeg',
     crowdLevel: 'medium',
     crowdLevelText: '人流适中',
     rating: 4.8
@@ -120,7 +120,7 @@ const hotSpots = ref([
     id: 2,
     name: '大雁塔',
     description: '唐代建筑，存放玄奘法师从天竺带回的佛经',
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Giant%20Wild%20Goose%20Pagoda%20in%20Xian%2C%20China%2C%20ancient%20Buddhist%20tower%2C%20historical%20landmark&image_size=landscape_4_3',
+    image: '/image/tower.jpeg',
     crowdLevel: 'high',
     crowdLevelText: '人流较多',
     rating: 4.7
@@ -129,7 +129,7 @@ const hotSpots = ref([
     id: 3,
     name: '城墙',
     description: '中国现存最完整的古代城垣之一',
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Xian%20City%20Wall%2C%20ancient%20fortification%2C%20traditional%20Chinese%20architecture%2C%20tourist%20spot&image_size=landscape_4_3',
+    image: '/image/wall.jpeg',
     crowdLevel: 'low',
     crowdLevelText: '人流较少',
     rating: 4.6

@@ -249,12 +249,6 @@ onUnmounted(() => {
   font-family: "Microsoft YaHei", "SimSun", "STSong", serif;
   display: flex;
   flex-direction: column;
-  /* 古典纹理 - 宣纸效果 */
-  background-image: 
-    linear-gradient(rgba(168, 28, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(168, 28, 0, 0.03) 1px, transparent 1px);
-  background-size: 20px 20px;
-  background-position: center center;
 }
 
 .header {

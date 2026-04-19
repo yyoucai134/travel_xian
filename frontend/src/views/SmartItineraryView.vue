@@ -59,6 +59,23 @@ const budgetOptions = [
   { value: 'medium', label: '舒适型' },
   { value: 'high', label: '豪华型' }
 ];
+
+// 根据天气信息返回对应的天气图标
+const getWeatherIcon = (weather: string): string => {
+  if (weather.includes('晴')) {
+    return '☀️';
+  } else if (weather.includes('多云')) {
+    return '⛅';
+  } else if (weather.includes('阴')) {
+    return '☁️';
+  } else if (weather.includes('雨')) {
+    return '🌧️';
+  } else if (weather.includes('雪')) {
+    return '❄️';
+  } else {
+    return '🌤️';
+  }
+};
 </script>
 
 <template>
@@ -66,77 +83,91 @@ const budgetOptions = [
     <h2>智能行程定制</h2>
     <p class="subtitle">根据您的偏好，AI为您定制个性化行程</p>
     
-    <div class="form-section">
-      <h3>行程偏好设置</h3>
-      <form @submit.prevent="generateItinerary">
-        <div class="form-group">
-          <label for="days">游玩天数：</label>
-          <input 
-            type="number" 
-            id="days" 
-            v-model.number="formData.days" 
-            min="1" 
-            max="7"
-          />
-        </div>
-        
-        <div class="form-group">
-          <label>兴趣爱好：</label>
-          <div class="checkbox-group">
-            <label v-for="option in interestOptions" :key="option.value" class="checkbox-item">
-              <input 
-                type="checkbox" 
-                :value="option.value" 
-                v-model="formData.interests"
-              />
-              {{ option.label }}
-            </label>
+    <div class="content-container">
+      <div class="form-section">
+        <h3>行程偏好设置</h3>
+        <form @submit.prevent="generateItinerary">
+          <div class="form-group">
+            <label for="days">游玩天数：</label>
+            <input 
+              type="number" 
+              id="days" 
+              v-model.number="formData.days" 
+              min="1" 
+              max="7"
+            />
           </div>
-        </div>
+          
+          <div class="form-group">
+            <label>兴趣爱好：</label>
+            <div class="checkbox-group">
+              <label v-for="option in interestOptions" :key="option.value" class="checkbox-item">
+                <input 
+                  type="checkbox" 
+                  :value="option.value" 
+                  v-model="formData.interests"
+                />
+                {{ option.label }}
+              </label>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="budget">预算类型：</label>
+            <select id="budget" v-model="formData.budget">
+              <option v-for="option in budgetOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="startDate">开始日期：</label>
+            <input type="date" id="startDate" v-model="formData.startDate" />
+          </div>
+          
+          <button 
+            type="submit" 
+            class="generate-btn" 
+            :disabled="isGenerating"
+          >
+            {{ isGenerating ? '生成中...' : '生成行程' }}
+          </button>
+        </form>
         
-        <div class="form-group">
-          <label for="budget">预算类型：</label>
-          <select id="budget" v-model="formData.budget">
-            <option v-for="option in budgetOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </option>
-          </select>
+        <div v-if="errorMessage" class="error-message">
+          {{ errorMessage }}
         </div>
-        
-        <div class="form-group">
-          <label for="startDate">开始日期：</label>
-          <input type="date" id="startDate" v-model="formData.startDate" />
-        </div>
-        
-        <button 
-          type="submit" 
-          class="generate-btn" 
-          :disabled="isGenerating"
-        >
-          {{ isGenerating ? '生成中...' : '生成行程' }}
-        </button>
-      </form>
-      
-      <div v-if="errorMessage" class="error-message">
-        {{ errorMessage }}
       </div>
-    </div>
-    
-    <div v-if="generatedItinerary.days.length" class="itinerary-section">
-      <h3>生成的行程</h3>
-      <div class="itinerary-days">
-        <div v-for="day in generatedItinerary.days" :key="day.day" class="day-itinerary">
-          <h4>第 {{ day.day }} 天</h4>
-          <div class="activities">
-            <div v-for="(activity, index) in day.activities" :key="index" class="activity-item">
-              <div class="activity-time">{{ activity.time }}</div>
-              <div class="activity-content">
-                <h5>{{ activity.activity }}</h5>
-                <p>{{ activity.description }}</p>
+      
+      <div v-if="generatedItinerary.days.length" class="itinerary-section">
+        <h3>生成的行程</h3>
+        <div class="itinerary-days">
+          <div v-for="day in generatedItinerary.days" :key="day.day" class="day-itinerary">
+            <div class="day-header">
+              <h4>第 {{ day.day }} 天</h4>
+              <div class="weather-info">
+                <span class="weather-icon">{{ getWeatherIcon(day.weather) }}</span>
+                <span class="weather-text">{{ day.weather }}</span>
+              </div>
+            </div>
+            <div class="activities">
+              <div v-for="(activity, index) in day.activities" :key="index" class="activity-item" :class="{ 'activity-item-even': index % 2 === 1 }">
+                <div class="activity-time">{{ activity.time }}</div>
+                <div class="activity-content">
+                  <h5>{{ activity.activity }}</h5>
+                  <p>{{ activity.description }}</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
+      
+      <div v-if="!generatedItinerary.days.length && !isGenerating" class="empty-result">
+        <div class="empty-icon">🗺️</div>
+        <p>请填写行程偏好并点击"生成行程"</p>
+        <p class="empty-hint">AI将根据您的需求为您定制专属行程</p>
       </div>
     </div>
   </div>
@@ -144,113 +175,265 @@ const budgetOptions = [
 
 <style scoped>
 .smart-itinerary {
-  max-width: 800px;
+  max-width: 850px;
   margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.smart-itinerary h2 {
+  text-align: center;
+  color: #3d2914;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
 }
 
 .subtitle {
+  text-align: center;
   color: #666;
-  margin-bottom: 2rem;
+  margin-bottom: 3rem;
+  font-size: 1.1rem;
+}
+
+.content-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 }
 
 .form-section {
   background: white;
-  border-radius: 8px;
-  padding: 2rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  margin-bottom: 2rem;
+  border-radius: 12px;
+  padding: 2.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.itinerary-section {
+  background: white;
+  border-radius: 12px;
+  padding: 2.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  animation: slideIn 0.5s ease-in-out;
+}
+
+.empty-result {
+  background: white;
+  border-radius: 12px;
+  padding: 3rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.empty-result p {
+  color: #666;
+  font-size: 1.1rem;
+  margin: 0.5rem 0;
+}
+
+.empty-hint {
+  color: #999;
+  font-size: 0.9rem !important;
 }
 
 .form-section h3 {
   margin-top: 0;
   color: #3d2914;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  border-bottom: 3px solid #e8e0d5;
+  padding-bottom: 0.75rem;
 }
 
 .form-group {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
   font-weight: 500;
   color: #333;
+  font-size: 1.05rem;
 }
 
 .form-group input[type="number"],
 .form-group select,
 .form-group input[type="date"] {
   width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  padding: 1rem;
+  border: 2px solid #e8e0d5;
+  border-radius: 8px;
   font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.form-group input[type="number"]:focus,
+.form-group select:focus,
+.form-group input[type="date"]:focus {
+  outline: none;
+  border-color: #3d2914;
+  box-shadow: 0 0 0 3px rgba(61, 41, 20, 0.1);
 }
 
 .checkbox-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .checkbox-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+}
+
+.checkbox-item:hover {
+  background: #f8f5f2;
+}
+
+.checkbox-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
   cursor: pointer;
 }
 
 .generate-btn {
-  margin-top: 1.5rem;
-  padding: 0.75rem 2rem;
+  margin-top: 2rem;
+  padding: 1rem 3rem;
   background: #3d2914;
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
-  transition: background 0.2s;
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: 0 4px 8px rgba(61, 41, 20, 0.2);
 }
 
 .generate-btn:hover:not(:disabled) {
   background: #6b4423;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(61, 41, 20, 0.3);
 }
 
 .generate-btn:disabled {
   background: #ccc;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .itinerary-section {
   background: white;
-  border-radius: 8px;
-  padding: 2rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  padding: 2.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  animation: slideIn 0.5s ease-in-out;
 }
 
 .itinerary-section h3 {
   margin-top: 0;
   color: #3d2914;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .day-itinerary {
-  margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 2.5rem;
+  padding: 1.5rem;
+  background: #f8f5f2;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.day-itinerary:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .day-itinerary:last-child {
-  border-bottom: none;
   margin-bottom: 0;
-  padding-bottom: 0;
 }
 
-.day-itinerary h4 {
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #e8e0d5;
+}
+
+.day-header h4 {
   color: #3d2914;
-  margin-top: 0;
-  margin-bottom: 1rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.weather-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  font-size: 0.875rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.weather-icon {
+  font-size: 1.25rem;
+}
+
+.weather-text {
+  color: #555;
+  font-weight: 500;
 }
 
 .activities {
@@ -261,29 +444,47 @@ const budgetOptions = [
 
 .activity-item {
   display: flex;
-  gap: 1rem;
-  padding: 1rem;
-  background: #f9f9f9;
-  border-radius: 6px;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  transform: translateX(5px);
+}
+
+.activity-item-even {
+  background: #fefcf9;
 }
 
 .activity-time {
   min-width: 120px;
   font-weight: 600;
   color: #3d2914;
+  padding-top: 0.25rem;
+}
+
+.activity-content {
+  flex: 1;
 }
 
 .activity-content h5 {
   margin-top: 0;
   margin-bottom: 0.5rem;
   color: #333;
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
 .activity-content p {
   margin: 0;
   color: #666;
   font-size: 0.875rem;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 @media (max-width: 768px) {

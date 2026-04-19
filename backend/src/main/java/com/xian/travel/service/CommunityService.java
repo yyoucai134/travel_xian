@@ -223,4 +223,43 @@ public class CommunityService {
     public String optimizePostContent(String content) {
         return itineraryService.optimizePost(content);
     }
+
+    /**
+     * 根据作者获取帖子
+     */
+    public List<CommunityPost> getPostsByAuthor(String author) {
+        QueryWrapper<CommunityPost> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("author", author);
+        queryWrapper.orderByDesc("created_at");
+        return postRepository.selectList(queryWrapper);
+    }
+
+    /**
+     * 删除帖子
+     */
+    public void deletePost(Long id, String username) {
+        CommunityPost post = getPostById(id);
+        if (post == null) {
+            throw new RuntimeException("帖子不存在");
+        }
+
+        // 检查是否是帖子作者
+        if (!post.getAuthor().equals(username)) {
+            throw new RuntimeException("无权删除该帖子");
+        }
+
+        try {
+            // 删除相关的评论、点赞和收藏
+            commentRepository.deleteByPostId(id);
+            likeRepository.deleteByPostId(id);
+            collectionRepository.deleteByPostId(id);
+            
+            // 删除帖子
+            postRepository.deleteById(id);
+        } catch (Exception e) {
+            // 处理数据库异常
+            System.err.println("删除帖子失败: " + e.getMessage());
+            throw new RuntimeException("删除帖子失败");
+        }
+    }
 }

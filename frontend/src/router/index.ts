@@ -22,6 +22,8 @@ const routes: RouteRecordRaw[] = [
   { path: "/login", name: "login", component: LoginView, meta: { requiresAuth: false } },
   { path: "/register", name: "register", component: RegisterView, meta: { requiresAuth: false } },
   { path: "/profile", name: "profile", component: () => import('../views/ProfileView.vue'), meta: { requiresAuth: true } },
+  { path: "/my-posts", name: "my-posts", component: () => import('../views/MyPostsView.vue'), meta: { requiresAuth: true } },
+  { path: "/my-collections", name: "my-collections", component: () => import('../views/MyCollectionsView.vue'), meta: { requiresAuth: true } },
   { path: "/attractions", name: "attractions", component: AttractionsView, meta: { requiresAuth: true } },
   { path: "/hot-attractions", name: "hot-attractions", component: HotAttractionsView, meta: { requiresAuth: true } },
   { path: "/attraction-detail/:id", name: "attraction-detail", component: AttractionDetailView, meta: { requiresAuth: true } },
