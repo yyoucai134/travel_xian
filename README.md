@@ -1,6 +1,6 @@
-# 西安文旅（前后端分离 · 骨架工程）
+# 西安文旅（前后端分离 · 完整工程）
 
-本项目按 `文旅.md` 中的模块划分，提供可扩展的 **前后端分离** 目录与 **Spring Boot + Maven + MyBatis-Plus + MySQL + Redis + Spring AI** 后端骨架；数据库连接、Redis、大模型密钥等 **均需你自行填写**，本文集中说明所有需要你手动配置的内容。
+本项目是一个完整的西安文旅应用，包含景点实时人流查询、智能行程规划、智能社区互动等核心功能。项目采用 **前后端分离** 架构，后端使用 **Spring Boot + Maven + MyBatis-Plus + MySQL**，前端使用 **Vue 3 + Vite + TypeScript + Vue Router**。
 
 ---
 
@@ -11,8 +11,8 @@
 | 后端 | Java 17、Spring Boot 3.4.x、Maven |
 | 持久化 | MyBatis-Plus、MySQL |
 | 缓存 | Spring Data Redis（Lettuce） |
-| AI | Spring AI 1.0.x（`spring-ai-starter-model-openai`，**默认对接阿里云百炼 DashScope OpenAI 兼容模式**；亦可改配置接其它兼容网关） |
-| 前端 | Vue 3、Vite、TypeScript、Vue Router、Axios |
+| AI | Spring AI 1.0.x（`spring-ai-starter-model-openai`，**默认对接阿里云百炼 DashScope OpenAI 兼容模式**） |
+| 前端 | Vue 3、Vite、TypeScript、Vue Router、Axios、Element Plus |
 
 ---
 
@@ -20,120 +20,107 @@
 
 ```
 travel_Xi'an/
-├── README.md                 # 本说明（含全部「需你填写」项）
+├── README.md                 # 本说明文档
 ├── 文旅.md                   # 产品需求摘要
 ├── index.html                # 早期静态预览页（可选，与 frontend 独立）
 ├── docs/
 │   └── schema-mysql.sql      # MySQL 表结构 + 示例数据（需在库中手动执行）
 ├── backend/                  # Spring Boot 后端
 │   ├── pom.xml
-│   └── src/main/java/com/xian/travel/mapper/   # MyBatis-Plus Mapper
+│   ├── .env                  # 环境变量配置文件
+│   └── src/main/java/com/xian/travel/   # 后端代码
 └── frontend/                 # Vue 3 前端
     ├── package.json
+    ├── .env                  # 环境变量配置文件
     ├── vite.config.ts        # 开发代理 /api -> 8080
-    └── src/
+    └── src/                  # 前端代码
 ```
 
 ---
 
-## 你需要手动填写 / 配置的内容（清单）
+## 核心功能
 
-以下 **没有默认值或必须按你的环境修改** 的项，请全部在本机配置好后再启动。
+### 1. 景点实时人流查询
+- **实时人流状态**：查询各景点的实时人流情况，避开高峰期
+- **人流趋势分析**：展示景点人流变化趋势，帮助用户合理安排游览时间
 
-### 1. MySQL（必配，否则 MyBatis-Plus 无法连库）
+### 2. 智能行程规划
+- **个性化行程生成**：根据用户输入的金额预算、出行人数、游玩天数、出行偏好、特殊需求等生成智能行程
+- **天气集成**：结合实时天气数据推荐合适的行程方案，确保游览体验
+- **行程修改**：用户可以手动更改已生成的行程，灵活调整
 
-在 MySQL 中 **创建数据库**（库名可自定，需与连接串一致），并执行：
+### 3. 智能社区互动
+- **帖子智能生成**：用户可以通过AI智能生成旅游相关帖子
+- **贴文优化**：对用户发布的帖子进行智能优化，提升内容质量
+- **社区管理**：查看和管理自己发布的帖子及收藏的内容
 
-- 脚本路径：`docs/schema-mysql.sql`（建表 + 可选示例数据）
+### 4. 周边设施查询
+- **便民设施定位**：查询附近的卫生间、停车场、医院等便民设施
+- **设施详情**：提供设施的详细信息和导航指引
 
-**表结构由你通过 SQL 或 Flyway/Liquibase 等迁移工具维护**；当前工程 **未开启** JPA/Hibernate 自动建表。
+### 5. 用户认证系统
+- **登录/注册**：用户可以注册新账号或登录现有账号
+- **路由守卫**：未登录用户无法访问受保护的页面
+- **个人主页**：显示用户基本信息，包含个人中心功能入口
 
-然后通过 **环境变量** 或 **直接改** `backend/src/main/resources/application.yml` 中的占位项：
+### 6. 用户中心
+- **门票订单**：查看和管理门票订单
+- **我的线路**：查看和管理旅游线路
+- **我的帖子**：查看和管理发布的帖子
+- **我的收藏**：查看和管理收藏的内容
+
+---
+
+## 你需要手动填写 / 配置的内容
+
+### 1. MySQL（必配）
+
+在 MySQL 中创建数据库（库名可自定，需与连接串一致），并执行：
+- 脚本路径：`docs/schema-mysql.sql`（建表 + 示例数据）
+
+然后通过环境变量或直接修改 `backend/src/main/resources/application.yml` 中的占位项：
 
 | 变量名 | 含义 | 示例 |
 |--------|------|------|
-| `MYSQL_HOST` | 主机 | 云库填公网或内网地址 |
-| `MYSQL_PORT` | 端口 | `3306` |
-| `MYSQL_DATABASE` | 库名 | `travel_xian` |
-| `MYSQL_USERNAME` | 用户名 | 由你创建 |
-| `MYSQL_PASSWORD` | 密码 | **由你填写** |
+| `MYSQL_HOST` | 主机 | localhost |
+| `MYSQL_PORT` | 端口 | 3306 |
+| `MYSQL_DATABASE` | 库名 | travel_xian |
+| `MYSQL_USERNAME` | 用户名 | root |
+| `MYSQL_PASSWORD` | 密码 | 你的密码 |
 
-MyBatis-Plus 相关配置在 `application.yml` 的 `mybatis-plus` 节点（如下划线转驼峰、`IEnum` 枚举处理器等）；若扩展复杂 SQL，可在 `src/main/resources/mapper/**/*.xml` 编写映射文件并在 `mybatis-plus.mapper-locations` 中声明路径。
+### 2. Redis（建议配置）
 
-> **注意**：`application.yml` 里 `useSSL=true`；若本地 MySQL 未配 SSL，可改为 `useSSL=false`（自行改 URL 参数）。
+| 变量名 | 含义 | 默认值 |
+|--------|------|--------|
+| `REDIS_HOST` | Redis 主机 | localhost |
+| `REDIS_PORT` | 端口 | 6379 |
+| `REDIS_PASSWORD` | 密码 | 无 |
+| `REDIS_DATABASE` | 逻辑库编号 | 0 |
+| `REDIS_TIMEOUT` | 超时 | 3s |
 
-### 2. Redis（建议配；不配时景点列表接口仍可走数据库）
+### 3. 大模型（按需配置）
 
-| 变量名 | 含义 |
-|--------|------|
-| `REDIS_HOST` | Redis 主机 |
-| `REDIS_PORT` | 端口，默认 `6379` |
-| `REDIS_PASSWORD` | 密码；**无密码则留空**（不要写占位符） |
-| `REDIS_DATABASE` | 逻辑库编号，默认 `0` |
-| `REDIS_TIMEOUT` | 超时，默认 `3s` |
+| 变量名 | 含义 | 默认值 |
+|--------|------|--------|
+| `DASHSCOPE_API_KEY` | 阿里云百炼 API Key | 需填写 |
+| `SPRING_AI_OPENAI_API_KEY` | OpenAI API Key | 可选 |
+| `SPRING_AI_OPENAI_BASE_URL` | 兼容网关根地址 | https://dashscope.aliyuncs.com/compatible-mode |
+| `SPRING_AI_OPENAI_MODEL` | 模型名 | qwen-plus |
 
-缓存相关业务参数：
+### 4. 服务端口与跨域
 
-| 变量名 | 含义 |
-|--------|------|
-| `APP_CACHE_ATTRACTION_TTL` | 热门景点列表在 Redis 中的缓存秒数，默认 `300` |
+| 变量名 | 含义 | 默认值 |
+|--------|------|--------|
+| `SERVER_PORT` | 后端端口 | 8080 |
+| `APP_CORS_ALLOWED_ORIGINS` | 允许访问后端的浏览器源 | http://localhost:5173,http://127.0.0.1:5173 |
 
-若 Redis 未启动或连接失败，当前实现会 **回退为直接查库**，不阻塞接口。
+### 5. 环境变量配置
 
-### 3. 大模型（阿里云百炼 DashScope · OpenAI 兼容，按需配）
+项目已提供 `.env` 文件：
+- 后端：`backend/.env`
+- 前端：`frontend/.env`
 
-后端依赖仍为 `spring-ai-starter-model-openai`（走 **OpenAI 兼容 HTTP 协议**）。`application.yml` 中 **默认** 指向阿里云百炼兼容地址与通义模型，你只需在控制台开通百炼并创建 API-KEY。
-
-| 变量名 | 含义 |
-|--------|------|
-| `DASHSCOPE_API_KEY` | **推荐**：阿里云百炼 / DashScope 的 API Key（与官方文档命名一致） |
-| `SPRING_AI_OPENAI_API_KEY` | 可选：与上一项二选一；未设置 `DASHSCOPE_API_KEY` 时使用 |
-| `SPRING_AI_OPENAI_BASE_URL` | 兼容网关根地址；默认 `https://dashscope.aliyuncs.com/compatible-mode`（**不要**手动再加 `/v1`，由客户端拼接） |
-| `SPRING_AI_OPENAI_MODEL` | 模型名；默认 `qwen-plus`，可按百炼文档改为 `qwen-turbo`、`qwen-max` 等 |
-
-对应 `application.yml` 中 `spring.ai.openai.*` 节点。若改用 OpenAI 官方或其它兼容服务，只需改 `BASE_URL` 与 `MODEL` 即可。
-
-**地域说明**：若你使用新加坡等地域的兼容端点，请以[阿里云百炼文档](https://help.aliyun.com/zh/model-studio/)中的 **OpenAI 兼容** Base URL 为准，通过环境变量覆盖 `SPRING_AI_OPENAI_BASE_URL`。
-
-**若暂时没有 Key、且启动报错**：可启用 profile `no-ai` 排除部分自动配置：
-
-```bash
-# 示例（Windows CMD）
-set SPRING_PROFILES_ACTIVE=no-ai
-java -jar travel-xian-api.jar
-```
-
-配置文件：`backend/src/main/resources/application-no-ai.yml`。若 Spring AI 升级后类名变化，请按 **启动报错中的全限定类名** 自行增删 `exclude` 项。
-
-### 4. 服务端口与其它
-
-| 变量名 | 含义 |
-|--------|------|
-| `SERVER_PORT` | 后端端口，默认 `8080` |
-
-### 5. 跨域（前端域名变化时必须改）
-
-| 变量名 | 含义 |
-|--------|------|
-| `APP_CORS_ALLOWED_ORIGINS` | 允许访问后端的浏览器源，**英文逗号分隔、不要空格** |
-
-默认包含：`http://localhost:5173,http://127.0.0.1:5173`（与 Vite 默认端口一致）。
-
-### 6. 后端环境变量（已自带 `.env` 文件）
-
-项目里已有 **`backend/.env`**（变量名已列好，值为空），你**直接打开这个文件填写**即可。
-
-变量名需与上表及 `application.yml` 中 `${...}` 一致。Spring Boot **默认不会自动读取** `.env`，请在 IntelliJ 运行配置里用 **EnvFile** 等插件指向 `backend/.env`，或把变量手动配到「环境变量」、Docker、服务器上。
-
-### 7. 前端环境变量（已自带 `.env` 文件）
-
-项目里已有 **`frontend/.env`**，直接编辑即可。
-
-| 变量名 | 含义 |
-|--------|------|
-| `VITE_API_BASE_URL` | **生产环境**下后端根地址，例如 `https://api.example.com`。开发环境可 **留空**，由 `vite.config.ts` 把 `/api` 代理到 `http://127.0.0.1:8080`。 |
-
-**`.env` 已被 `.gitignore` 忽略**，填了密码也不会被 Git 提交。
+直接编辑这些文件填写相应的配置值即可。
 
 ---
 
@@ -142,7 +129,7 @@ java -jar travel-xian-api.jar
 ### 后端
 
 1. 安装 **JDK 17**、**Maven**。
-2. 配置上文 **MySQL / Redis / Spring AI** 环境变量或修改 `application.yml`。
+2. 配置 MySQL 环境变量或修改 `application.yml`。
 3. 在库中执行 `docs/schema-mysql.sql`。
 4. 在 `backend` 目录执行：
 
@@ -166,24 +153,80 @@ npm run dev
 
 ---
 
-## API 骨架说明（当前已实现）
+## API 接口说明
+
+### 认证相关
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/auth/login` | 用户登录 |
+| POST | `/api/auth/register` | 用户注册 |
+| GET | `/api/auth/userinfo` | 获取用户信息 |
+
+### 行程相关
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/itinerary/generate` | 生成智能行程 |
+| POST | `/api/itinerary/modify` | 修改行程 |
+
+### 社区相关
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/community/posts` | 获取帖子列表 |
+| POST | `/api/community/posts` | 发布帖子 |
+| GET | `/api/community/posts/{id}` | 获取帖子详情 |
+| POST | `/api/community/posts/{id}/collect` | 收藏帖子 |
+| GET | `/api/community/posts/collected` | 获取收藏的帖子 |
+| GET | `/api/community/posts/user` | 获取用户自己的帖子 |
+| POST | `/api/community/optimize` | 优化贴文 |
+
+### 景点相关
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/attractions` | 景点列表 |
+| GET | `/api/attractions/{id}` | 景点详情 |
+| GET | `/api/attractions/{id}/crowd` | 景点实时人流状态 |
+
+### 天气相关
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/weather` | 获取天气信息 |
+
+### 设施相关
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/facilities` | 查询附近设施 |
+
+### 健康检查
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | `/api/health` | 健康检查 |
-| GET | `/api/attractions` | 景点列表（带 Redis 缓存骨架） |
-| GET | `/api/attractions/{id}` | 景点详情 |
-| POST | `/api/ai/chat` | JSON body：`{"message":"..."}`，返回 `reply` 文本 |
 
-统一响应包装：`{ "code": 0, "message": "ok", "data": ... }`（错误时 `code` 非 0）。
+统一响应格式：`{ "code": 0, "message": "ok", "data": ... }`（错误时 `code` 非 0）。
 
 ---
 
-## 后续扩展建议（与 `文旅.md` 对齐）
+## 前端页面说明
 
-- **景区**：人流实时、门票预约、AI 是否建议游玩 —— 可在 `Attraction` 与独立服务中扩展字段与接口。
-- **游玩助手**：天气、地图 POI、文化活动 —— 新增 `controller` + `service`，第三方 Key 同样用环境变量注入。
-- **社区 / 个人中心 / 订单**：新增实体、表结构、JWT 或 Spring Security 登录流程。
+| 页面 | 路径 | 说明 |
+|------|------|------|
+| 登录页 | `/login` | 用户登录 |
+| 注册页 | `/register` | 用户注册 |
+| 首页 | `/` | 应用主页 |
+| 智能行程 | `/smart-itinerary` | 智能行程生成 |
+| 景点详情 | `/attraction/:id` | 景点详情 |
+| 个人主页 | `/profile` | 个人信息与功能入口 |
+| 门票订单 | `/ticket-orders` | 门票订单管理 |
+| 我的线路 | `/my-itineraries` | 旅游线路管理 |
+| 我的帖子 | `/my-posts` | 帖子管理 |
+| 我的收藏 | `/my-collections` | 收藏管理 |
+| 设施查询 | `/facilities` | 周边设施查询 |
 
 ---
 
@@ -196,17 +239,30 @@ npm run dev
    启动 Redis 或暂时忽略（列表接口会回退数据库）。
 
 3. **Spring AI / DashScope 相关 Bean 创建失败**  
-   配置 `DASHSCOPE_API_KEY`（或 `SPRING_AI_OPENAI_API_KEY`），确认 `SPRING_AI_OPENAI_BASE_URL` 与官方「OpenAI 兼容」文档一致；或使用 `no-ai` profile；仍失败则按报错调整 `application-no-ai.yml` 中的 `exclude`。
+   配置 `DASHSCOPE_API_KEY`（或 `SPRING_AI_OPENAI_API_KEY`），确认 `SPRING_AI_OPENAI_BASE_URL` 与官方「OpenAI 兼容」文档一致；或使用 `no-ai` profile。
 
 4. **前端跨域**  
    修改 `APP_CORS_ALLOWED_ORIGINS`，或开发态使用 Vite 代理（已配置）。
 
+5. **登录后无法访问页面**  
+   检查浏览器 localStorage 是否存储了 token，以及后端认证拦截器是否正常工作。
+
 ---
 
-## 项目反思与改进（占位）
+## 项目反思与改进
 
-- 生产环境应使用 **Flyway/Liquibase** 或规范 SQL 脚本管理库表（与 MyBatis-Plus 配合）。
-- 应接入 **统一认证**（如 OAuth2/JWT）再开放社区与订单接口。
-- AI 能力建议按业务 **拆为多接口**，并增加限流与审计日志。
+- **数据库管理**：生产环境建议使用 Flyway/Liquibase 管理数据库迁移。
+- **认证安全**：建议使用 JWT 或 Spring Security 进行更安全的认证。
+- **日志与监控**：增加更完善的日志记录和系统监控。
+- **测试覆盖**：增加单元测试和集成测试，提高代码质量。
+- **性能优化**：对高频接口进行缓存优化，提高系统响应速度。
 
-（你可随实现进度在本文末尾补充真实踩坑记录。）
+---
+
+## 注意事项
+
+- **安全**：生产环境中应使用 HTTPS，避免明文传输敏感信息。
+- **部署**：部署时应配置合适的环境变量，不要将敏感信息硬编码在代码中。
+- **维护**：定期更新依赖包，修复安全漏洞。
+
+本项目已实现了完整的西安文旅应用功能，可根据实际需求进行扩展和定制。

@@ -35,7 +35,6 @@ const navItems = [
     name: "游玩助手",
     children: [
       { path: "/smart-itinerary", name: "智能行程" },
-      { path: "/ai-food-recognition", name: "AI美食识别" },
       { path: "/weather", name: "天气" },
       { path: "/nearby-facilities", name: "附近设施" },
       { path: "/museum-reservation", name: "文博预约" }
