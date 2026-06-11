@@ -54,13 +54,7 @@
         <RouterLink to="/attractions" class="service-card" style="--bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
           <div class="card-icon">🏞️</div>
           <h3>景区信息</h3>
-          <p>景点排行、门票预约、实时人流</p>
-          <span class="card-arrow">→</span>
-        </RouterLink>
-        <RouterLink to="/hot-attractions" class="service-card" style="--bg: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-          <div class="card-icon">🌟</div>
-          <h3>热门推荐</h3>
-          <p>必游榜单、精彩介绍、游玩攻略</p>
+          <p>景区导览、门票预约、实时人流</p>
           <span class="card-arrow">→</span>
         </RouterLink>
         <RouterLink to="/smart-itinerary" class="service-card" style="--bg: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">

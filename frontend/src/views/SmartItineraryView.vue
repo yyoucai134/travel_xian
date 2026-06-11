@@ -305,17 +305,20 @@ const getWeatherIcon = (weather: string): string => {
 }
 
 .result-card {
-  flex: 2;
+  flex: 1.5;
   min-width: 400px;
   background: white;
   border-radius: 28px;
   border: 1px solid #f0ebe4;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  min-height: 600px;
 }
 
 .empty-card {
-  flex: 2;
+  flex: 1.5;
   min-width: 400px;
   background: white;
   border-radius: 28px;
@@ -323,6 +326,9 @@ const getWeatherIcon = (weather: string): string => {
   padding: 3rem;
   text-align: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .empty-icon {
@@ -617,12 +623,13 @@ const getWeatherIcon = (weather: string): string => {
 
 /* 行程详情 */
 .itinerary-days {
+  flex: 1;
+  overflow-y: auto;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
-  max-height: 600px;
-  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .day-card {

@@ -12,19 +12,15 @@ import com.xian.travel.common.ApiResponse;
 import com.xian.travel.dto.AllAttractionResponse;
 import com.xian.travel.dto.AttractionTrafficResponse;
 import com.xian.travel.service.AllAttractionService;
-import com.xian.travel.service.AttractionService;
 
 @RestController
 @RequestMapping("/api/attractions/all")
 public class AllAttractionsController {
 
     private final AllAttractionService allAttractionService;
-    private final AttractionService attractionService;
 
-    public AllAttractionsController(AllAttractionService allAttractionService,
-                                    AttractionService attractionService) {
+    public AllAttractionsController(AllAttractionService allAttractionService) {
         this.allAttractionService = allAttractionService;
-        this.attractionService = attractionService;
     }
 
     // ==================== 景点查询功能 ====================
@@ -66,33 +62,6 @@ public class AllAttractionsController {
     }
 
     // ==================== 人流状态查询功能 ====================
-
-    /**
-     * 获取热门景点的人流状态
-     */
-    @GetMapping("/hot/traffic")
-    public ApiResponse<List<AttractionTrafficResponse>> getHotAttractionsTraffic() {
-        // 获取热门景点
-        List<AllAttractionResponse> hotAttractions = attractionService.listRanked().stream()
-                .map(hot -> new AllAttractionResponse(
-                        hot.id(),
-                        null,                           // gaodeId
-                        hot.name(),                     // name
-                        null,                           // type
-                        hot.address(),                  // address
-                        null,                           // district
-                        hot.longitude(),                // longitude
-                        hot.latitude(),                 // latitude
-                        null,                           // tel
-                        hot.ticketPrice() != null ? hot.ticketPrice().toString() : "暂未知", // ticketPrice
-                        hot.openTime(),                 // openTime
-                        hot.description(),              // description
-                        null                            // imageUrl (热门景点暂时没有图片)
-                ))
-                .toList();
-
-        return ApiResponse.ok(allAttractionService.getTrafficStatusForHotAttractions(hotAttractions));
-    }
 
     /**
      * 根据景点ID获取人流状态（从 all_attractions）

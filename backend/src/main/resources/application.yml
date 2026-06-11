@@ -6,9 +6,9 @@ spring:
     name: travel-xian-api
 
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/travel_xian?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=true
+    url: jdbc:mysql://127.0.0.1:3306/travel_xian?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
     username: root
-    password: 1234
+    password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   data:

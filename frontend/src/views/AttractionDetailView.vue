@@ -1,25 +1,21 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { fetchAttractionById, fetchHotAttractionDetail, type AllAttraction, type Attraction } from '../api/travel';
+import { fetchAttractionById, type AllAttraction } from '../api/travel';
 
 const route = useRoute();
 const router = useRouter();
 const attractionId = Number(route.params.id);
-// 从 query 参数获取来源，如果是 hot 则使用热门景点API
-const from = route.query.from as string || 'all';
 
 const loading = ref(true);
 const error = ref<string | null>(null);
 const attraction = ref<AllAttraction | null>(null);
-const hotAttraction = ref<Attraction | null>(null);
 const imageError = ref(false);
 
 // 获取图片URL（优先使用后端返回的图片）
 const getImageUrl = () => {
-  const url = from === 'hot' ? hotAttraction.value?.imageUrl : attraction.value?.imageUrl;
-  if (url && !imageError.value) {
-    return url;
+  if (attraction.value?.id && !imageError.value) {
+    return `https://picsum.photos/400/300?random=${attraction.value.id}`;
   }
   // 如果没有图片或加载失败，使用占位图
   return `https://picsum.photos/400/300?random=${attractionId}`;
@@ -36,23 +32,12 @@ const loadAttractionDetail = async () => {
   error.value = null;
   imageError.value = false;
   try {
-    if (from === 'hot') {
-      // 热门景点：使用 attractions 表的数据
-      const res = await fetchHotAttractionDetail(attractionId);
-      if (res.code !== 0) {
-        error.value = res.message || "景点不存在";
-        return;
-      }
-      hotAttraction.value = res.data;
-    } else {
-      // 全部景点：使用 all_attractions 表的数据
-      const res = await fetchAttractionById(attractionId);
-      if (res.code !== 0) {
-        error.value = res.message || "景点不存在";
-        return;
-      }
-      attraction.value = res.data;
+    const res = await fetchAttractionById(attractionId);
+    if (res.code !== 0) {
+      error.value = res.message || "景点不存在";
+      return;
     }
+    attraction.value = res.data;
   } catch (e) {
     error.value = "加载失败，请稍后重试";
   } finally {
@@ -62,10 +47,9 @@ const loadAttractionDetail = async () => {
 
 // 购票跳转携程
 const buyTicket = () => {
-  const name = from === 'hot' ? hotAttraction.value?.name : attraction.value?.name;
-  if (name) {
+  if (attraction.value?.name) {
     // 携程景点门票搜索页
-    const url = `https://piao.ctrip.com/dest/${encodeURIComponent(name)}-s-tickets`;
+    const url = `https://piao.ctrip.com/dest/${encodeURIComponent(attraction.value.name)}-s-tickets`;
     window.open(url, "_blank");
   }
 };
@@ -94,8 +78,8 @@ onMounted(() => {
       <button @click="loadAttractionDetail" class="retry-btn">重试</button>
     </div>
 
-    <!-- 全部景点详情（all_attractions） -->
-    <div v-else-if="from !== 'hot' && attraction" class="detail-card">
+    <!-- 景点详情 -->
+    <div v-else-if="attraction" class="detail-card">
       <div class="detail-container">
         <!-- 左侧图片 -->
         <div class="detail-image">
@@ -138,53 +122,6 @@ onMounted(() => {
             <div class="info-row">
               <span class="label">📝 景点介绍：</span>
               <p class="description">{{ attraction.description || "暂无详细描述" }}</p>
-            </div>
-          </div>
-
-          <div class="detail-footer">
-            <button class="buy-ticket-btn" @click="buyTicket">立即购票</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 热门景点详情（attractions） -->
-    <div v-else-if="from === 'hot' && hotAttraction" class="detail-card">
-      <div class="detail-container">
-        <div class="detail-image">
-          <img
-              :src="getImageUrl()"
-              :alt="hotAttraction.name"
-              @error="handleImageError"
-              loading="lazy"
-          />
-        </div>
-
-        <div class="detail-content">
-          <div class="detail-header">
-            <h2>{{ hotAttraction.name }}</h2>
-          </div>
-
-          <div class="detail-info">
-            <div class="info-row">
-              <span class="label">📍 详细地址：</span>
-              <span class="value">{{ hotAttraction.address || "暂无" }}</span>
-            </div>
-            <div class="info-row">
-              <span class="label">🕐 开放时间：</span>
-              <span class="value">{{ hotAttraction.openTime || "暂未知" }}</span>
-            </div>
-            <div class="info-row">
-              <span class="label">🎫 门票价格：</span>
-              <span class="value">{{ hotAttraction.ticketPrice ? `¥${hotAttraction.ticketPrice}` : "暂未知" }}</span>
-            </div>
-            <div class="info-row">
-              <span class="label">📝 景点介绍：</span>
-              <p class="description">{{ hotAttraction.description || "暂无详细描述" }}</p>
-            </div>
-            <div v-if="hotAttraction.bookingNote" class="info-row">
-              <span class="label">📋 预约说明：</span>
-              <span class="value">{{ hotAttraction.bookingNote }}</span>
             </div>
           </div>
 

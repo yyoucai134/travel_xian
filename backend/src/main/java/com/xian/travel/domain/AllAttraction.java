@@ -42,6 +42,10 @@ public class AllAttraction {
     private String imageUrl;
     // ====================================
 
+    // ========== 新增：最后人流量时间字段（用于景区回收功能） ==========
+    private LocalDateTime lastTrafficTime;
+    // ==============================================================
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
@@ -93,6 +97,11 @@ public class AllAttraction {
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     // ===================================================
+
+    // ========== 新增：lastTrafficTime 的 getter/setter ==========
+    public LocalDateTime getLastTrafficTime() { return lastTrafficTime; }
+    public void setLastTrafficTime(LocalDateTime lastTrafficTime) { this.lastTrafficTime = lastTrafficTime; }
+    // ============================================================
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
