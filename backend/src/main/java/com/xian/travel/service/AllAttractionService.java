@@ -24,22 +24,19 @@ public class AllAttractionService {
     private final AmapService amapService;
     private final ObjectMapper objectMapper;
     private final DescriptionGeneratorService descriptionGenerator;
-    private final AttractionRecyclingService recyclingService;  // 新增：景区回收服务
 
     @Value("${app.cache.traffic-ttl-seconds:1800}")  // 默认30分钟缓存
     private long trafficTtlSeconds;
 
-    // 修改构造函数，添加 AttractionRecyclingService
+    // 修改构造函数，移除 StringRedisTemplate
     public AllAttractionService(AllAttractionMapper allAttractionMapper,
                                 AmapService amapService,
                                 ObjectMapper objectMapper,
-                                DescriptionGeneratorService descriptionGenerator,
-                                AttractionRecyclingService recyclingService) {
+                                DescriptionGeneratorService descriptionGenerator) {
         this.allAttractionMapper = allAttractionMapper;
         this.amapService = amapService;
         this.objectMapper = objectMapper;
         this.descriptionGenerator = descriptionGenerator;
-        this.recyclingService = recyclingService;
     }
 
     /**
@@ -235,13 +232,6 @@ public class AllAttractionService {
             System.out.println(attraction.getName() + " API返回: " + trafficData);
 
             AttractionTrafficResponse response = parseTrafficResponse(attraction, trafficData);
-
-            // ========== 新增：如果成功获取人流量数据，更新最后人流量时间 ==========
-            if (response.hasTrafficData() != null && response.hasTrafficData()) {
-                recyclingService.updateLastTrafficTime(attraction.getId());
-                System.out.println("更新景区 " + attraction.getName() + " 的最后人流量时间");
-            }
-            // =====================================================================
 
             return response;
         } catch (Exception e) {

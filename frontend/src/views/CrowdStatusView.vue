@@ -1,8 +1,9 @@
-<!-- CrowdStatusView.vue - 优化后 -->
+-<!-- CrowdStatusView.vue - 优化后 -->
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import {
+  fetchHotAttractionsTraffic,
   searchTrafficByName,
   fetchTrafficByDistrict,
   type TrafficStatus
@@ -22,13 +23,12 @@ const districts = [
   "蓝田县", "周至县"
 ];
 
-// 加载人流状态（默认显示雁塔区景点）
-const loadTraffic = async () => {
+// 加载热门景点人流状态
+const loadHotTraffic = async () => {
   loading.value = true;
   error.value = null;
   try {
-    // 默认加载雁塔区景点（景点较多）
-    const res = await fetchTrafficByDistrict("雁塔区");
+    const res = await fetchHotAttractionsTraffic();
     if (res.code !== 0) {
       error.value = res.message || "接口返回异常";
       return;
@@ -44,7 +44,7 @@ const loadTraffic = async () => {
 // 按名称搜索人流状态
 const searchByName = async () => {
   if (!searchKeyword.value.trim()) {
-    await loadTraffic();
+    await loadHotTraffic();
     return;
   }
   loading.value = true;
@@ -66,7 +66,7 @@ const searchByName = async () => {
 // 按区县搜索人流状态
 const searchByDistrict = async () => {
   if (!selectedDistrict.value || selectedDistrict.value === "全部") {
-    await loadTraffic();
+    await loadHotTraffic();
     return;
   }
   loading.value = true;
@@ -92,7 +92,7 @@ const handleSearch = () => {
   } else if (selectedDistrict.value && selectedDistrict.value !== "全部") {
     searchByDistrict();
   } else {
-    loadTraffic();
+    loadHotTraffic();
   }
 };
 
@@ -100,7 +100,7 @@ const handleSearch = () => {
 const resetSearch = () => {
   searchKeyword.value = "";
   selectedDistrict.value = "";
-  loadTraffic();
+  loadHotTraffic();
 };
 
 // 获取状态显示文字和样式
@@ -138,7 +138,7 @@ const buyTicket = (name: string) => {
 };
 
 onMounted(() => {
-  loadTraffic();
+  loadHotTraffic();
 });
 </script>
 
@@ -208,7 +208,7 @@ onMounted(() => {
     <div v-else-if="error" class="error-state">
       <div class="error-icon">🚦</div>
       <p>{{ error }}</p>
-      <button @click="loadTraffic" class="retry-btn">重新加载</button>
+      <button @click="loadHotTraffic" class="retry-btn">重新加载</button>
     </div>
 
     <!-- 人流状态列表 -->

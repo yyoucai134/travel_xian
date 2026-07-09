@@ -25,6 +25,7 @@ const navItems = [
     icon: "🏞️",
     children: [
       { path: "/attractions", name: "景点大全", desc: "西安必游清单" },
+      { path: "/hot-attractions", name: "热门景区排行", desc: "实时热度榜单" },
       { path: "/crowd-status", name: "人流状态", desc: "实时客流查询" }
     ]
   },
@@ -292,6 +293,7 @@ onUnmounted(() => {
           <ul>
             <li><RouterLink to="/attractions">景点大全</RouterLink></li>
             <li><RouterLink to="/crowd-status">人流状态</RouterLink></li>
+            <li><RouterLink to="/hot-attractions">热门排行</RouterLink></li>
             <li><RouterLink to="/smart-itinerary">智能行程</RouterLink></li>
             <li><RouterLink to="/community">游客社区</RouterLink></li>
           </ul>

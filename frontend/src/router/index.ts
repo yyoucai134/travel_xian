@@ -2,6 +2,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 import HomeView from "../views/HomeView.vue";
 import AttractionsView from "../views/AttractionsView.vue";
+import HotAttractionsView from "../views/HotAttractionsView.vue";
 import AiDemoView from "../views/AiDemoView.vue";
 import AttractionDetailView from "../views/AttractionDetailView.vue";
 import CrowdStatusView from "../views/CrowdStatusView.vue";
@@ -25,6 +26,7 @@ const routes: RouteRecordRaw[] = [
   { path: "/my-collections", name: "my-collections", component: () => import('../views/MyCollectionsView.vue'), meta: { requiresAuth: true } },
   { path: "/my-itineraries", name: "my-itineraries", component: () => import('../views/MyItinerariesView.vue'), meta: { requiresAuth: true } },
   { path: "/attractions", name: "attractions", component: AttractionsView, meta: { requiresAuth: true } },
+  { path: "/hot-attractions", name: "hot-attractions", component: HotAttractionsView, meta: { requiresAuth: true } },
   { path: "/attraction-detail/:id", name: "attraction-detail", component: AttractionDetailView, meta: { requiresAuth: true } },
   { path: "/crowd-status", name: "crowd-status", component: CrowdStatusView, meta: { requiresAuth: true } },
   { path: "/ai-demo", name: "ai-demo", component: AiDemoView, meta: { requiresAuth: true } },

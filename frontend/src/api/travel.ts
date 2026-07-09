@@ -1,5 +1,19 @@
 import { http, type ApiEnvelope } from "./http";
 
+// 热门景点类型
+export type Attraction = {
+  id: number;
+  name: string;
+  description: string | null;
+  ticketPrice: number | null;
+  bookingNote: string | null;
+  crowdLevel: string;
+  address: string | null;
+  longitude: number | null;
+  latitude: number | null;
+  openTime: string | null;
+};
+
 // 全部景点类型
 export type AllAttraction = {
   id: number;
@@ -31,6 +45,20 @@ export type TrafficStatus = {
   hasTrafficData: boolean;
 };
 
+// ==================== 热门景点接口 ====================
+
+// 获取热门景点列表
+export async function fetchHotAttractions() {
+  const { data } = await http.get<ApiEnvelope<Attraction[]>>("/api/attractions/hot");
+  return data;
+}
+
+// 获取热门景点详情
+export async function fetchAttractionDetail(id: number) {
+  const { data } = await http.get<ApiEnvelope<Attraction>>(`/api/attractions/hot/${id}`);
+  return data;
+}
+
 // ==================== 全部景点接口 ====================
 
 // 获取全部景点
@@ -61,7 +89,19 @@ export async function fetchAttractionById(id: number) {
   return data;
 }
 
+// 获取热门景点详情
+export async function fetchHotAttractionDetail(id: number) {
+  const { data } = await http.get<ApiEnvelope<Attraction>>(`/api/attractions/hot/${id}`);
+  return data;
+}
+
 // ==================== 人流状态接口 ====================
+
+// 获取热门景点人流状态
+export async function fetchHotAttractionsTraffic() {
+  const { data } = await http.get<ApiEnvelope<TrafficStatus[]>>("/api/attractions/all/hot/traffic");
+  return data;
+}
 
 // 按区县查询景点人流状态
 export async function fetchTrafficByDistrict(district: string) {
@@ -114,7 +154,7 @@ export type CommunityPost = {
 };
 
 export async function fetchAttractions() {
-  const { data } = await http.get<ApiEnvelope<AllAttraction[]>>('/api/attractions/all');
+  const { data } = await http.get<ApiEnvelope<Attraction[]>>('/api/attractions');
   return data;
 }
 
