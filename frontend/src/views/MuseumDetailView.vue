@@ -1,3 +1,4 @@
+<!-- MuseumDetailView.vue - 优化后 -->
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -49,13 +50,13 @@ const validatePhone = () => {
     formErrors.value.phone = '请输入手机号码';
     return false;
   }
-  
+
   const phoneRegex = /^1[3-9]\d{9}$/;
   if (!phoneRegex.test(phone)) {
-    formErrors.value.phone = '手机号码格式不正确，请输入11位有效的手机号码';
+    formErrors.value.phone = '手机号码格式不正确';
     return false;
   }
-  
+
   formErrors.value.phone = '';
   return true;
 };
@@ -66,31 +67,31 @@ const validateIdCard = () => {
     formErrors.value.idCard = '请输入身份证号码';
     return false;
   }
-  
+
   const idCardRegex = /(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)/;
   if (!idCardRegex.test(idCard)) {
-    formErrors.value.idCard = '身份证号码格式不正确，请输入18位有效的身份证号码';
+    formErrors.value.idCard = '身份证号码格式不正确';
     return false;
   }
-  
+
   if (idCard.length === 18) {
     const weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
     const codes = ['1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2'];
-    
+
     let sum = 0;
     for (let i = 0; i < 17; i++) {
       sum += parseInt(idCard.charAt(i)) * weights[i];
     }
-    
+
     const lastCode = idCard.charAt(17).toUpperCase();
     const expectedCode = codes[sum % 11];
-    
+
     if (lastCode !== expectedCode) {
-      formErrors.value.idCard = '身份证号码校验位不正确，请检查后重新输入';
+      formErrors.value.idCard = '身份证号码校验位不正确';
       return false;
     }
   }
-  
+
   formErrors.value.idCard = '';
   return true;
 };
@@ -105,7 +106,7 @@ const validateVisitors = () => {
     return false;
   }
   if (selectedSchedule.value && reservationForm.value.visitors > selectedSchedule.value.remaining) {
-    formErrors.value.visitors = `剩余名额不足，当前仅剩${selectedSchedule.value.remaining}个名额`;
+    formErrors.value.visitors = `剩余名额不足，仅剩${selectedSchedule.value.remaining}个`;
     return false;
   }
   formErrors.value.visitors = '';
@@ -113,23 +114,17 @@ const validateVisitors = () => {
 };
 
 const validateForm = () => {
-  const isNameValid = validateName();
-  const isPhoneValid = validatePhone();
-  const isIdCardValid = validateIdCard();
-  const isVisitorsValid = validateVisitors();
-  
-  return isNameValid && isPhoneValid && isIdCardValid && isVisitorsValid;
+  return validateName() && validatePhone() && validateIdCard() && validateVisitors();
 };
 
 onMounted(async () => {
   try {
     const museumResponse = await getMuseumById(museumId.value);
     museum.value = museumResponse.data;
-    
+
     const schedulesResponse = await getMuseumSchedules(museumId.value);
     schedules.value = schedulesResponse.data || [];
   } catch (error) {
-    console.error('获取博物馆信息失败:', error);
     errorMessage.value = '获取博物馆信息失败，请稍后重试';
   } finally {
     loading.value = false;
@@ -142,18 +137,15 @@ const selectSchedule = (schedule: MuseumSchedule) => {
 };
 
 const submitReservation = async () => {
-  if (!validateForm()) {
-    return;
-  }
-  
+  if (!validateForm()) return;
   if (!selectedSchedule.value) {
     errorMessage.value = '请选择预约日期';
     return;
   }
-  
+
   submitting.value = true;
   errorMessage.value = '';
-  
+
   try {
     const response = await createReservation({
       museumId: museumId.value,
@@ -163,25 +155,20 @@ const submitReservation = async () => {
       idCard: reservationForm.value.idCard,
       visitors: reservationForm.value.visitors
     });
-    
-    // 检查响应数据是否存在
+
     if (response.data) {
-      // 只有预约成功且响应数据存在才扣减库存
       const scheduleIndex = schedules.value.findIndex(s => s.id === selectedSchedule.value?.id);
       if (scheduleIndex !== -1) {
         schedules.value[scheduleIndex].remaining -= reservationForm.value.visitors;
       }
-      
+
       reservationCode.value = response.data.reservationCode;
       reservationSuccess.value = true;
     } else {
-      // 响应数据不存在，说明预约失败
-      throw new Error(response.message || '预约失败，请稍后重试');
+      throw new Error(response.message || '预约失败');
     }
   } catch (error: any) {
-    console.error('提交预约失败:', error);
-    const errorMsg = error.response?.data?.message || error.message || '预约失败，请稍后重试';
-    errorMessage.value = errorMsg;
+    errorMessage.value = error.response?.data?.message || error.message || '预约失败，请稍后重试';
   } finally {
     submitting.value = false;
   }
@@ -210,184 +197,231 @@ const makeAnotherReservation = () => {
 </script>
 
 <template>
-  <div class="museum-detail">
-    <div class="detail-header">
+  <div class="museum-detail-container">
+    <!-- 页面头部 -->
+    <div class="page-header">
       <button class="back-btn" @click="goBack">
         <span class="back-icon">←</span>
         <span>返回</span>
       </button>
-      <h1 class="page-title">{{ museum?.name }}</h1>
+      <h1 class="page-title">{{ museum?.name || '博物馆详情' }}</h1>
       <div class="header-spacer"></div>
     </div>
 
-    <div class="container" v-if="loading">
-      <div class="loading">
-        <div class="spinner"></div>
-        <p>加载中...</p>
+    <div class="main-content" v-if="loading">
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>加载博物馆信息中...</p>
       </div>
     </div>
 
-    <div class="container" v-else-if="museum">
-      <div class="museum-info">
-        <div class="info-section">
-          <h2 class="section-title">博物馆信息</h2>
-          <div class="info-grid">
-            <div class="info-item">
-              <span class="info-label">地址</span>
+    <div class="main-content" v-else-if="museum">
+      <!-- 博物馆信息卡片 -->
+      <div class="info-card">
+        <div class="card-header">
+          <span class="card-icon">🏛️</span>
+          <h2>博物馆信息</h2>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-icon">📍</div>
+            <div class="info-text">
+              <span class="info-label">详细地址</span>
               <span class="info-value">{{ museum.address }}</span>
             </div>
-            <div class="info-item">
+          </div>
+          <div class="info-item">
+            <div class="info-icon">🕐</div>
+            <div class="info-text">
               <span class="info-label">开放时间</span>
               <span class="info-value">{{ museum.openingHours }}</span>
             </div>
-            <div class="info-item">
-              <span class="info-label">票价</span>
-              <span class="info-value">{{ museum.ticketPrice || '免费' }}</span>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">🎫</div>
+            <div class="info-text">
+              <span class="info-label">门票价格</span>
+              <span class="info-value price">{{ museum.ticketPrice || '免费' }}</span>
             </div>
-            <div class="info-item full-width">
-              <span class="info-label">简介</span>
+          </div>
+          <div class="info-item full-width">
+            <div class="info-icon">📖</div>
+            <div class="info-text">
+              <span class="info-label">博物馆简介</span>
               <span class="info-value">{{ museum.description }}</span>
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="reservation-section">
-          <h2 class="section-title">选择预约日期</h2>
-          <div class="schedules-grid">
-            <div 
-              v-for="schedule in schedules" 
+      <!-- 预约日期选择 -->
+      <div class="schedule-card">
+        <div class="card-header">
+          <span class="card-icon">📅</span>
+          <h2>选择预约日期</h2>
+        </div>
+
+        <div class="schedules-grid">
+          <div
+              v-for="schedule in schedules"
               :key="schedule.id"
-              class="schedule-card"
-              :class="{ 'selected': selectedSchedule?.id === schedule.id, 'disabled': schedule.remaining <= 0 }"
+              class="schedule-item"
+              :class="{
+              selected: selectedSchedule?.id === schedule.id,
+              disabled: schedule.remaining <= 0
+            }"
               @click="schedule.remaining > 0 && selectSchedule(schedule)"
-            >
-              <div class="schedule-date">{{ schedule.date }}</div>
+          >
+            <div class="schedule-date">
+              <span class="date-day">{{ schedule.date.split('-')[2] }}</span>
+              <span class="date-month">{{ schedule.date.split('-')[1] }}月</span>
+            </div>
+            <div class="schedule-info">
               <div class="schedule-time">全天开放</div>
               <div class="schedule-remaining">
-                <span class="remaining-label">剩余名额：</span>
-                <span class="remaining-count" :class="{ 'low': schedule.remaining < 10 }">
+                <span class="remaining-label">剩余名额</span>
+                <span class="remaining-count" :class="{ low: schedule.remaining < 10 }">
                   {{ schedule.remaining }}
                 </span>
               </div>
             </div>
-          </div>
-
-          <div v-if="schedules.length === 0" class="empty-schedules">
-            <p>暂无可预约日期</p>
+            <div v-if="schedule.remaining <= 0" class="disabled-badge">已满</div>
+            <div v-else-if="selectedSchedule?.id === schedule.id" class="selected-badge">已选</div>
           </div>
         </div>
 
-        <div class="form-section" v-if="selectedSchedule">
-          <h2 class="section-title">预约信息</h2>
-          <form @submit.prevent="submitReservation" class="reservation-form">
-            <div class="form-group">
-              <label class="form-label">姓名 *</label>
-              <input 
-                type="text" 
-                v-model="reservationForm.name"
-                @blur="validateName"
-                class="form-input"
-                :class="{ 'error': formErrors.name }"
-                placeholder="请输入您的姓名"
-                maxlength="20"
-              />
-              <span class="error-message" v-if="formErrors.name">{{ formErrors.name }}</span>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">手机号码 *</label>
-              <input 
-                type="tel" 
-                v-model="reservationForm.phone"
-                @blur="validatePhone"
-                class="form-input"
-                :class="{ 'error': formErrors.phone }"
-                placeholder="请输入11位手机号码"
-                maxlength="11"
-              />
-              <span class="error-message" v-if="formErrors.phone">{{ formErrors.phone }}</span>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">身份证号码 *</label>
-              <input 
-                type="text" 
-                v-model="reservationForm.idCard"
-                @blur="validateIdCard"
-                class="form-input"
-                :class="{ 'error': formErrors.idCard }"
-                placeholder="请输入18位身份证号码"
-                maxlength="18"
-              />
-              <span class="error-message" v-if="formErrors.idCard">{{ formErrors.idCard }}</span>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">预约人数 *</label>
-              <input 
-                type="number" 
-                v-model="reservationForm.visitors"
-                @blur="validateVisitors"
-                class="form-input"
-                :class="{ 'error': formErrors.visitors }"
-                min="1"
-                max="10"
-              />
-              <span class="error-message" v-if="formErrors.visitors">{{ formErrors.visitors }}</span>
-            </div>
-
-            <div class="error-message global-error" v-if="errorMessage">
-              {{ errorMessage }}
-            </div>
-
-            <button 
-              type="submit" 
-              class="submit-btn"
-              :disabled="submitting"
-            >
-              <span v-if="submitting">提交中...</span>
-              <span v-else>提交预约</span>
-            </button>
-          </form>
+        <div v-if="schedules.length === 0" class="empty-schedules">
+          <div class="empty-icon">📅</div>
+          <p>暂无可预约日期</p>
         </div>
+      </div>
+
+      <!-- 预约表单 -->
+      <div class="form-card" v-if="selectedSchedule">
+        <div class="card-header">
+          <span class="card-icon">📝</span>
+          <h2>填写预约信息</h2>
+          <span class="selected-date">预约日期：{{ selectedSchedule.date }}</span>
+        </div>
+
+        <form @submit.prevent="submitReservation" class="reservation-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">姓名 <span class="required">*</span></label>
+              <div class="input-wrapper">
+                <span class="input-icon">👤</span>
+                <input
+                    type="text"
+                    v-model="reservationForm.name"
+                    @blur="validateName"
+                    class="form-input"
+                    :class="{ error: formErrors.name }"
+                    placeholder="请输入您的姓名"
+                />
+              </div>
+              <span class="error-tip" v-if="formErrors.name">{{ formErrors.name }}</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">手机号码 <span class="required">*</span></label>
+              <div class="input-wrapper">
+                <span class="input-icon">📞</span>
+                <input
+                    type="tel"
+                    v-model="reservationForm.phone"
+                    @blur="validatePhone"
+                    class="form-input"
+                    :class="{ error: formErrors.phone }"
+                    placeholder="11位手机号码"
+                />
+              </div>
+              <span class="error-tip" v-if="formErrors.phone">{{ formErrors.phone }}</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">身份证号码 <span class="required">*</span></label>
+              <div class="input-wrapper">
+                <span class="input-icon">🆔</span>
+                <input
+                    type="text"
+                    v-model="reservationForm.idCard"
+                    @blur="validateIdCard"
+                    class="form-input"
+                    :class="{ error: formErrors.idCard }"
+                    placeholder="18位身份证号码"
+                />
+              </div>
+              <span class="error-tip" v-if="formErrors.idCard">{{ formErrors.idCard }}</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">预约人数 <span class="required">*</span></label>
+              <div class="input-wrapper">
+                <span class="input-icon">👥</span>
+                <input
+                    type="number"
+                    v-model="reservationForm.visitors"
+                    @blur="validateVisitors"
+                    class="form-input"
+                    :class="{ error: formErrors.visitors }"
+                    min="1"
+                    max="10"
+                />
+              </div>
+              <span class="error-tip" v-if="formErrors.visitors">{{ formErrors.visitors }}</span>
+            </div>
+          </div>
+
+          <div class="error-message global" v-if="errorMessage">
+            <span>⚠️</span> {{ errorMessage }}
+          </div>
+
+          <button type="submit" class="submit-btn" :disabled="submitting">
+            <span v-if="submitting">⏳ 提交中...</span>
+            <span v-else>📋 确认预约</span>
+          </button>
+        </form>
       </div>
     </div>
 
-    <div class="success-overlay" v-if="reservationSuccess">
-      <div class="success-card">
+    <!-- 预约成功弹窗 -->
+    <div v-if="reservationSuccess" class="success-modal" @click="makeAnotherReservation">
+      <div class="success-card" @click.stop>
         <div class="success-icon">✓</div>
-        <h2 class="success-title">预约成功</h2>
+        <h2 class="success-title">预约成功！</h2>
         <p class="success-message">您的预约已成功提交</p>
-        
-        <div class="reservation-details">
-          <div class="detail-row">
-            <span class="detail-label">预约码</span>
-            <span class="detail-value code">{{ reservationCode }}</span>
+
+        <div class="reservation-info">
+          <div class="info-row">
+            <span class="row-label">预约码</span>
+            <span class="row-value code">{{ reservationCode }}</span>
           </div>
-          <div class="detail-row">
-            <span class="detail-label">博物馆</span>
-            <span class="detail-value">{{ museum?.name }}</span>
+          <div class="info-row">
+            <span class="row-label">博物馆</span>
+            <span class="row-value">{{ museum?.name }}</span>
           </div>
-          <div class="detail-row">
-            <span class="detail-label">预约日期</span>
-            <span class="detail-value">{{ selectedSchedule?.date }}</span>
+          <div class="info-row">
+            <span class="row-label">预约日期</span>
+            <span class="row-value">{{ selectedSchedule?.date }}</span>
           </div>
-          <div class="detail-row">
-            <span class="detail-label">预约时段</span>
-            <span class="detail-value">{{ selectedSchedule?.timeSlot }}</span>
+          <div class="info-row">
+            <span class="row-label">预约时段</span>
+            <span class="row-value">全天开放</span>
           </div>
-          <div class="detail-row">
-            <span class="detail-label">预约人数</span>
-            <span class="detail-value">{{ reservationForm.visitors }}人</span>
+          <div class="info-row">
+            <span class="row-label">预约人数</span>
+            <span class="row-value">{{ reservationForm.visitors }}人</span>
           </div>
         </div>
 
         <div class="success-actions">
-          <button class="action-btn back-action" @click="goBack">
-            返回列表
-          </button>
-          <button class="action-btn another-action" @click="makeAnotherReservation">
+          <button class="action-btn secondary" @click="makeAnotherReservation">
             继续预约
+          </button>
+          <button class="action-btn primary" @click="goBack">
+            返回列表
           </button>
         </div>
       </div>
@@ -396,359 +430,398 @@ const makeAnotherReservation = () => {
 </template>
 
 <style scoped>
-.museum-detail {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #f7f3ed 0%, #f9f5ee 100%);
-  color: #2c2416;
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.8) 1px, transparent 1px);
-  background-size: 20px 20px;
-  background-position: center center;
+.museum-detail-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0.5rem 0;
 }
 
-.detail-header {
-  background: linear-gradient(135deg, #a81c00 0%, #c44536 100%);
-  color: white;
+/* 页面头部 */
+.page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 15px 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 20px 20px;
-  background-position: center center;
+  margin-bottom: 2rem;
 }
 
 .back-btn {
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  color: white;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 6px;
-  transition: all 0.3s ease;
+  gap: 0.5rem;
+  background: transparent;
+  border: none;
+  font-size: 0.9rem;
+  color: #888;
+  cursor: pointer;
+  padding: 0.5rem 0;
+  transition: all 0.2s ease;
 }
 
 .back-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  color: #b45f2b;
+  transform: translateX(-4px);
 }
 
 .back-icon {
-  font-size: 1.2rem;
-  font-weight: bold;
+  font-size: 1.1rem;
 }
 
 .page-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-family: '禹卫书法行书', '汉仪润圆', 'PingFang SC', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2c2416;
+  margin: 0;
+  text-align: center;
 }
 
 .header-spacer {
-  width: 80px;
+  width: 70px;
 }
 
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 30px 20px;
-}
-
-.loading {
+/* 主要内容区 */
+.main-content {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
+  gap: 1.5rem;
 }
 
-.spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #a81c00;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 20px;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.museum-info {
-  display: grid;
-  gap: 30px;
-}
-
-.info-section,
-.reservation-section,
-.form-section {
+/* 卡片通用样式 */
+.info-card, .schedule-card, .form-card {
   background: white;
-  border-radius: 12px;
-  padding: 30px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-radius: 28px;
+  border: 1px solid #f0ebe4;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
 }
 
-.section-title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  margin-bottom: 20px;
-  color: #a81c00;
-  font-family: '禹卫书法行书', '汉仪润圆', 'PingFang SC', sans-serif;
-  position: relative;
-  padding-bottom: 10px;
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: #faf8f5;
+  border-bottom: 1px solid #f0ebe4;
 }
 
-.section-title::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 60px;
-  height: 3px;
-  background: linear-gradient(90deg, #a81c00, #c44536);
-  border-radius: 2px;
+.card-icon {
+  font-size: 1.2rem;
 }
 
+.card-header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2c2416;
+  margin: 0;
+  flex: 1;
+}
+
+.selected-date {
+  font-size: 0.8rem;
+  color: #b45f2b;
+  background: rgba(217, 179, 130, 0.1);
+  padding: 0.25rem 0.75rem;
+  border-radius: 40px;
+}
+
+/* 信息网格 */
 .info-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .info-item {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 0.8rem;
+  align-items: flex-start;
 }
 
 .info-item.full-width {
-  grid-column: 1 / -1;
+  flex-direction: column;
+}
+
+.info-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.info-text {
+  flex: 1;
 }
 
 .info-label {
-  font-size: 0.9rem;
-  color: #666;
-  font-weight: 500;
+  display: block;
+  font-size: 0.7rem;
+  color: #aaa;
+  margin-bottom: 0.2rem;
 }
 
 .info-value {
-  font-size: 1rem;
-  color: #333;
-  line-height: 1.4;
+  font-size: 0.9rem;
+  color: #4a4a4a;
+  line-height: 1.5;
 }
 
+.info-value.price {
+  color: #b45f2b;
+  font-weight: 500;
+}
+
+/* 日期选择网格 */
 .schedules-grid {
+  padding: 1.5rem;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
+  gap: 1rem;
 }
 
-.schedule-card {
-  background: #f9f5ee;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  padding: 15px;
+.schedule-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #faf8f5;
+  border-radius: 20px;
+  border: 1px solid #f0ebe4;
   cursor: pointer;
-  transition: all 0.3s ease;
-  text-align: center;
+  transition: all 0.2s ease;
   position: relative;
-  overflow: hidden;
 }
 
-@media (max-width: 1024px) {
-  .schedules-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .schedules-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.schedule-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #a81c00, #c44536);
-  transform: scaleX(0);
-  transition: transform 0.3s ease;
-}
-
-.schedule-card:hover {
-  border-color: #a81c00;
-  box-shadow: 0 4px 12px rgba(168, 28, 0, 0.15);
+.schedule-item:hover:not(.disabled) {
+  border-color: #d9b382;
+  background: #f5f0ea;
   transform: translateY(-2px);
 }
 
-.schedule-card:hover::before {
-  transform: scaleX(1);
+.schedule-item.selected {
+  border-color: #b45f2b;
+  background: rgba(217, 179, 130, 0.1);
 }
 
-.schedule-card.selected {
-  border-color: #a81c00;
-  background: rgba(168, 28, 0, 0.05);
-  box-shadow: 0 4px 12px rgba(168, 28, 0, 0.2);
-}
-
-.schedule-card.selected::before {
-  transform: scaleX(1);
-}
-
-.schedule-card.disabled {
-  opacity: 0.6;
+.schedule-item.disabled {
+  opacity: 0.5;
   cursor: not-allowed;
-  background: #f0f0f0;
+  background: #f5f5f5;
 }
 
 .schedule-date {
-  font-size: 0.9rem;
-  color: #666;
-  margin-bottom: 8px;
+  text-align: center;
+  min-width: 60px;
+}
+
+.date-day {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2c2416;
+  line-height: 1.2;
+}
+
+.date-month {
+  font-size: 0.7rem;
+  color: #aaa;
+}
+
+.schedule-info {
+  flex: 1;
 }
 
 .schedule-time {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #2c2416;
+  margin-bottom: 0.25rem;
 }
 
 .schedule-remaining {
-  font-size: 0.85rem;
-  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.remaining-label {
+  font-size: 0.7rem;
+  color: #aaa;
 }
 
 .remaining-count {
+  font-size: 0.8rem;
   font-weight: 600;
-  color: #a81c00;
-  margin-left: 5px;
+  color: #4caf50;
 }
 
 .remaining-count.low {
-  color: #e74c3c;
-  font-weight: 700;
+  color: #f44336;
+}
+
+.disabled-badge, .selected-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-size: 0.6rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 20px;
+}
+
+.disabled-badge {
+  background: #e0e0e0;
+  color: #999;
+}
+
+.selected-badge {
+  background: #b45f2b;
+  color: white;
 }
 
 .empty-schedules {
   text-align: center;
-  padding: 40px 20px;
-  color: #666;
-  font-style: italic;
+  padding: 2rem;
 }
 
+.empty-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.empty-schedules p {
+  color: #999;
+  font-size: 0.85rem;
+}
+
+/* 表单样式 */
 .reservation-form {
+  padding: 1.5rem;
+}
+
+.form-row {
   display: grid;
-  gap: 20px;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .form-label {
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 500;
-  color: #333;
+  color: #4a4a4a;
+}
+
+.required {
+  color: #e53e3e;
+}
+
+.input-wrapper {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  color: #bbb;
 }
 
 .form-input {
-  padding: 12px 16px;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-  background: #f9f9f9;
+  width: 100%;
+  padding: 0.8rem 1rem 0.8rem 2.5rem;
+  border: 1px solid #e0d8d0;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
 }
 
 .form-input:focus {
   outline: none;
-  border-color: #a81c00;
-  box-shadow: 0 0 0 3px rgba(168, 28, 0, 0.1);
-  background: white;
+  border-color: #d9b382;
+  box-shadow: 0 0 0 3px rgba(217, 179, 130, 0.1);
 }
 
 .form-input.error {
-  border-color: #e74c3c;
-  background: rgba(231, 76, 60, 0.05);
+  border-color: #e53e3e;
 }
 
-.error-message {
-  font-size: 0.85rem;
-  color: #e74c3c;
-  margin-top: 4px;
+.error-tip {
+  font-size: 0.7rem;
+  color: #e53e3e;
 }
 
-.error-message.global-error {
-  padding: 12px 16px;
-  background: rgba(231, 76, 60, 0.1);
-  border-radius: 8px;
-  border-left: 4px solid #e74c3c;
-  margin-bottom: 10px;
+.error-message.global {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #ffebee;
+  border-radius: 16px;
+  color: #c62828;
+  font-size: 0.8rem;
 }
 
 .submit-btn {
-  background: linear-gradient(135deg, #a81c00 0%, #c44536 100%);
+  width: 100%;
+  padding: 0.9rem;
+  background: #b45f2b;
   color: white;
   border: none;
-  padding: 14px 24px;
-  border-radius: 8px;
-  font-size: 1.1rem;
+  border-radius: 60px;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 10px;
-  position: relative;
-  overflow: hidden;
+  transition: all 0.2s ease;
+  margin-top: 0.5rem;
 }
 
-.submit-btn:hover {
+.submit-btn:hover:not(:disabled) {
+  background: #9a4e22;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(168, 28, 0, 0.4);
+  box-shadow: 0 6px 14px rgba(180, 95, 43, 0.25);
 }
 
 .submit-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }
 
-.submit-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.5s ease;
+/* 加载状态 */
+.loading-state {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: white;
+  border-radius: 28px;
+  border: 1px solid #f0ebe4;
 }
 
-.submit-btn:hover::before {
-  left: 100%;
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid #f0ebe4;
+  border-top-color: #d9b382;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
 }
 
-.success-overlay {
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-state p {
+  color: #999;
+  font-size: 0.9rem;
+}
+
+/* 成功弹窗 */
+.success-modal {
   position: fixed;
   top: 0;
   left: 0;
@@ -759,157 +832,176 @@ const makeAnotherReservation = () => {
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  backdrop-filter: blur(5px);
 }
 
 .success-card {
   background: white;
-  border-radius: 16px;
-  padding: 40px;
-  max-width: 500px;
+  border-radius: 32px;
+  padding: 2rem;
+  max-width: 420px;
   width: 90%;
   text-align: center;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  position: relative;
-  animation: slideIn 0.3s ease;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s ease;
 }
 
-@keyframes slideIn {
+@keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(-50px) scale(0.9);
+    transform: translateY(30px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .success-icon {
-  width: 80px;
-  height: 80px;
-  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
   color: white;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3rem;
-  margin: 0 auto 20px;
-  box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+  font-size: 2rem;
+  margin: 0 auto 1rem;
 }
 
 .success-title {
-  font-size: 1.8rem;
-  font-weight: 700;
+  font-size: 1.4rem;
+  font-weight: 600;
   color: #2c2416;
-  margin-bottom: 10px;
-  font-family: '禹卫书法行书', '汉仪润圆', 'PingFang SC', sans-serif;
+  margin-bottom: 0.5rem;
 }
 
 .success-message {
-  color: #666;
-  margin-bottom: 30px;
-  font-size: 1.1rem;
+  color: #888;
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
 }
 
-.reservation-details {
-  background: #f9f5ee;
-  border-radius: 10px;
-  padding: 20px;
-  margin-bottom: 30px;
+.reservation-info {
+  background: #faf8f5;
+  border-radius: 20px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
   text-align: left;
 }
 
-.detail-row {
+.info-row {
   display: flex;
   justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid #e0e0e0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f0ebe4;
 }
 
-.detail-row:last-child {
+.info-row:last-child {
   border-bottom: none;
 }
 
-.detail-label {
-  color: #666;
+.row-label {
+  font-size: 0.8rem;
+  color: #aaa;
+}
+
+.row-value {
+  font-size: 0.85rem;
   font-weight: 500;
+  color: #2c2416;
 }
 
-.detail-value {
-  color: #333;
-  font-weight: 600;
-}
-
-.detail-value.code {
-  font-family: 'Courier New', monospace;
-  color: #a81c00;
-  font-size: 0.9rem;
-  padding: 2px 8px;
-  background: rgba(168, 28, 0, 0.1);
-  border-radius: 4px;
+.row-value.code {
+  font-family: monospace;
+  color: #b45f2b;
 }
 
 .success-actions {
   display: flex;
-  gap: 15px;
-  justify-content: center;
+  gap: 1rem;
 }
 
 .action-btn {
-  padding: 12px 24px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
   flex: 1;
-  max-width: 180px;
+  padding: 0.7rem;
+  border-radius: 60px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.back-action {
-  background: #f0f0f0;
-  color: #333;
-}
-
-.back-action:hover {
-  background: #e0e0e0;
-  transform: translateY(-2px);
-}
-
-.another-action {
-  background: linear-gradient(135deg, #a81c00 0%, #c44536 100%);
+.action-btn.primary {
+  background: #b45f2b;
+  border: none;
   color: white;
 }
 
-.another-action:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(168, 28, 0, 0.4);
+.action-btn.primary:hover {
+  background: #9a4e22;
+}
+
+.action-btn.secondary {
+  background: #faf8f5;
+  border: 1px solid #e0d8d0;
+  color: #888;
+}
+
+.action-btn.secondary:hover {
+  border-color: #d9b382;
+  color: #b45f2b;
+}
+
+/* 响应式 */
+@media (max-width: 700px) {
+  .schedules-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
 }
 
 @media (max-width: 768px) {
-  .info-grid {
-    grid-template-columns: 1fr;
+  .museum-detail-container {
+    padding: 0;
   }
 
-  .schedules-grid {
-    grid-template-columns: 1fr;
+  .page-header {
+    margin-bottom: 1rem;
+  }
+
+  .page-title {
+    font-size: 1.1rem;
+  }
+
+  .header-spacer {
+    width: 50px;
+  }
+
+  .info-grid, .schedules-grid, .reservation-form {
+    padding: 1rem;
+  }
+
+  .schedule-item {
+    padding: 0.8rem;
+  }
+
+  .date-day {
+    font-size: 1.1rem;
+  }
+
+  .success-card {
+    padding: 1.5rem;
   }
 
   .success-actions {
     flex-direction: column;
-  }
-
-  .container {
-    padding: 20px 15px;
-  }
-
-  .info-section,
-  .reservation-section,
-  .form-section {
-    padding: 20px;
   }
 }
 </style>

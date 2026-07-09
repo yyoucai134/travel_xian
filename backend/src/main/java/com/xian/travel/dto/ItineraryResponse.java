@@ -7,7 +7,8 @@ public record ItineraryResponse(
 ) {
     public record DayItinerary(
             int day,
-            List<Activity> activities
+            List<Activity> activities,
+            String weather
     ) {
     }
 

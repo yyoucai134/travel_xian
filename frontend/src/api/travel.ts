@@ -130,6 +130,7 @@ export type ItineraryActivity = {
 export type ItineraryDay = {
   day: number;
   activities: ItineraryActivity[];
+  weather: string;
 };
 
 export type Feedback = {
@@ -164,11 +165,15 @@ export async function aiChat(message: string, history: Array<{ role: string; con
 
 export async function generateItinerary(data: {
   days: number;
-  interests: string[];
+  people: number;
   budget: string;
+  interests: string[];
   startDate: string;
+  preferences?: string[];
+  specialNeeds?: string[];
+  existingItinerary?: any[];
 }) {
-  const { data: itinerary } = await http.post<ApiEnvelope<{ days: ItineraryDay[] }>>("/api/ai/itinerary", data);
+  const { data: itinerary } = await http.post<ApiEnvelope<{ days: ItineraryDay[] }>> ("/api/itinerary/generate", data);
   return itinerary;
 }
 
@@ -238,6 +243,13 @@ export async function createCommunityPost(data: {
   const username = localStorage.getItem('username') || 'anonymous';
   const response = await http.post<ApiEnvelope<CommunityPost>> ("/api/community/posts", data, {
     params: { username }
+  });
+  return response;
+}
+
+export async function optimizeCommunityPost(content: string) {
+  const response = await http.post<ApiEnvelope<{ optimizedContent: string }>> ("/api/community/posts/optimize", {
+    content
   });
   return response;
 }
@@ -324,6 +336,55 @@ export async function logout() {
   return data;
 }
 
+export async function getUserInfo() {
+  const { data } = await http.get<ApiEnvelope<any>>('/api/auth/userinfo');
+  return data;
+}
+
+// 个人中心相关API
+export async function getMyPosts() {
+  const username = localStorage.getItem('username');
+  if (!username) {
+    throw new Error('用户未登录');
+  }
+  const { data } = await http.get<ApiEnvelope<any[]>>('/api/user/posts', {
+    params: { username }
+  });
+  return data;
+}
+
+export async function deletePost(postId: number) {
+  const username = localStorage.getItem('username');
+  if (!username) {
+    throw new Error('用户未登录');
+  }
+  const { data } = await http.delete<ApiEnvelope<void>>(`/api/user/posts/${postId}`, {
+    params: { username }
+  });
+  return data;
+}
+
+export async function getMyCollections() {
+  const username = localStorage.getItem('username');
+  if (!username) {
+    throw new Error('用户未登录');
+  }
+  const { data } = await http.get<ApiEnvelope<any[]>>('/api/user/collections', {
+    params: { username }
+  });
+  return data;
+}
+
+export async function removeCollection(postId: number) {
+  const username = localStorage.getItem('username');
+  if (!username) {
+    throw new Error('用户未登录');
+  }
+  const { data } = await http.delete<ApiEnvelope<void>>(`/api/user/collections/${postId}`, {
+    params: { username }
+  });
+  return data;
+}
 
 export async function getPerformances(params?: {
   category?: string;
@@ -427,5 +488,65 @@ export async function createReservation(reservation: {
   visitors: number;
 }) {
   const { data } = await http.post<ApiEnvelope<Reservation>>("/api/reservations", reservation);
+  return data;
+}
+
+// 缺失的类型定义
+export type Performance = {
+  id: number;
+  title: string;
+  category: string;
+  venue: string;
+  startTime: string;
+  endTime: string;
+  price: string;
+  description: string;
+  imageUrl: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// 行程相关API
+export type Itinerary = {
+  id: number;
+  name: string;
+  days: number;
+  people: number;
+  budget: string;
+  startDate: string;
+  interests: string;
+  preferences?: string;
+  specialNeeds?: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// 保存行程
+export async function saveItinerary(name: string, data: {
+  days: number;
+  people: number;
+  budget: string;
+  interests: string[];
+  startDate: string;
+  preferences?: string[];
+  specialNeeds?: string[];
+  existingItinerary?: any[];
+}) {
+  const requestData={name,...data};
+  const { data: itineraryId } = await http.post<ApiEnvelope<number>>('/api/itinerary/save', requestData);
+  return itineraryId;
+}
+
+// 获取用户行程列表
+export async function getUserItineraries() {
+  const { data } = await http.get<ApiEnvelope<Itinerary[]>>('/api/itinerary/list');
+  return data;
+}
+
+// 获取行程详情
+export async function getItineraryDetails(id: number) {
+  const { data } = await http.get<ApiEnvelope<{ days: ItineraryDay[] }>>(`/api/itinerary/${id}`);
   return data;
 }
